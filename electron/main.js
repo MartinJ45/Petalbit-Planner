@@ -1,6 +1,8 @@
 const { app, BrowserWindow, ipcMain } = require("electron")
 const path = require("path")
 
+export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
+
 ipcMain.handle("ping", () => {
     return "pong"
 })
@@ -11,13 +13,18 @@ function createWindow() {
     const win = new BrowserWindow({
         width: 1200,
         height: 800,
-        // frame: false,
+        // frame: false,,
+        show: false,
         hasShadow: false,
         webPreferences: {
             preload: path.join(__dirname, "preload.js"),
             contextIsolation: true,
             nodeIntegration: false
         }
+    })
+
+    win.once("ready-to-show", () => {
+        win.show()
     })
 
     if (process.env.VITE_DEV_SERVER_URL) {
