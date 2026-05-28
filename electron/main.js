@@ -3,17 +3,15 @@ const path = require("path")
 
 export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
 
-ipcMain.handle("ping", () => {
-    return "pong"
-})
+const WIDTH = 1136;
+const HEIGHT = 800;
 
 function createWindow() {
-    console.log('DEV SERVER URL:', process.env.VITE_DEV_SERVER_URL)
-
     const win = new BrowserWindow({
-        width: 1200,
-        height: 800,
-        // frame: false,,
+        width: WIDTH,
+        height: HEIGHT,
+        resizable: false,
+        // frame: false,
         show: false,
         hasShadow: false,
         webPreferences: {
