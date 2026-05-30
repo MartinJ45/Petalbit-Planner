@@ -10,27 +10,136 @@ body {
 
 .page {
     flex: 1;
+    border-right: 1px solid black;
+}
+
+.week-content {
+    flex: 1;
     border: 1px solid black;
+    display: flex;
+    flex-direction: row;
 }
 
 .week-grid {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    height: 84vh;
-    margin-left: 10px;
-    margin-right: 10px;
-    margin-top: 8vh;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: 8vh 1fr;
+    flex: 7;
+    margin-left: 1vw;
+    margin-right: 1vw;
     margin-bottom: 8vh;
+    overflow: hidden;
+}
+
+.week-sidebar {
+    flex: 1;
+}
+
+.week-header {
+    background-color: lightblue;
+    grid-column: span 8;
+    height: 8vh;
+    display: flex;
+    align-items: center;
+}
+
+.week-title {
+    padding-left: 25vw;
+}
+
+.prev-week-btn, .next-week-btn {
+    cursor: pointer;
+    height: 50%;
+}
+
+.next-week-btn {
+    margin-left: auto;
 }
 
 .day-column {
     flex: 1;
-    border: 1px solid darkgreen;
+    border-right: 1px solid darkgreen;
     background-color: lightgreen;
+}
+
+.day-headers-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-column: 1 / -1;
+    padding-right: 1vw;
 }
 
 .day-header {
     background-color: lightseagreen;
-    padding: 5px;
+    padding: 1vh;
+    height: 4vh;
     text-align: center;
+    cursor: pointer;
+    position: sticky;
+    top: 0;
+}
+
+.week-events {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    overflow-y: auto;
+}
+
+.week-events::-webkit-scrollbar {
+    width: 1vw;
+}
+
+.time-block {
+    height: 4vh;
+}
+
+.close-btn {
+    position: absolute;
+    top: 2vh;
+    right: 2vw;
+    cursor: pointer;
+}
+
+.dayview-header {
+    display: flex;
+    align-items: center;
+    background-color: lightblue;
+    height: 8vh;
+    padding-top: 4vh;
+}
+
+.day-nav-btn {
+    cursor: pointer;
+    height: 4vh;
+    width: 4vh;
+    margin-right: 1vh;
+}
+
+.dayview-content {
+    flex: 1;
+    background-color: lightgreen;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 88vh;
+}
+
+.schedule {
+    background-color: lightpink;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.dayview-sidebar {
+    background-color: lightgray;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+}
+
+.ToDo {
+    background-color: lightyellow;
+}
+
+.Notes {
+    background-color: lightcyan;
 }

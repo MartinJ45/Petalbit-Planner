@@ -10,8 +10,7 @@ function createWindow() {
     const win = new BrowserWindow({
         width: WIDTH,
         height: HEIGHT,
-        resizable: false,
-        // frame: false,
+        frame: false,
         show: false,
         hasShadow: false,
         webPreferences: {
@@ -20,6 +19,8 @@ function createWindow() {
             nodeIntegration: false
         }
     })
+
+    win.setAspectRatio(WIDTH / HEIGHT)
 
     win.once("ready-to-show", () => {
         win.show()
@@ -31,6 +32,10 @@ function createWindow() {
         win.loadFile(path.join(__dirname, "../dist/index.html"))
     }
 }
+
+ipcMain.handle("window:close", () => {
+    app.quit()
+})
 
 app.whenReady().then(() => {
     createWindow()

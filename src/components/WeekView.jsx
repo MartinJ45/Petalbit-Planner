@@ -1,20 +1,70 @@
 import DayColumn from "./DayColumn.jsx"
 import dayjs from "dayjs"
+import { useEffect, useRef } from "react"
 
-export default function WeekView({ onViewChange, onDateChange }) {
-  const startOfWeek = dayjs().startOf("week")
+export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
+  function handlePrevWeek() {
+    const newStartOfWeek = startOfWeek.subtract(1, "week")
+    onDateChange(newStartOfWeek)
+  }
+  function handleNextWeek() {
+    const newStartOfWeek = startOfWeek.add(1, "week")
+    onDateChange(newStartOfWeek)
+  }
+  function handleToday() {
+    const newStartOfWeek = dayjs().startOf("week")
+    onDateChange(newStartOfWeek)
+  }
 
   const days = Array.from({ length: 7 }, (_, i) => {
     return startOfWeek.add(i, "day")
   })
+  const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
+  const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
+
+  const currentHour = new Date().getHours()
+  const currentTimeBlock = currentHour * 2
+  const startScrollBlock = currentTimeBlock - 6 >= 0 ? currentTimeBlock - 6 : 0
+
+  const scrollRef = useRef(null)
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = window.innerHeight * 0.04 * startScrollBlock
+    }
+  }, [])
 
   return (
     <div className="container">
-      <div className="page">
+      <div className="week-content">
         <div className="week-grid">
-          {days.map((day) => (
+          <div className="week-header">
+            <button className="prev-week-btn" onClick={() => handlePrevWeek()}>&lt;</button>
+            <p className="week-title">
+              { startOfWeekMonth === endOfWeekMonth ? startOfWeek.format("MMMM YYYY") : 
+                startOfWeekYear === endOfWeekYear ? `${startOfWeekMonth} - ${endOfWeekMonth} ${startOfWeekYear}` 
+                : `${startOfWeekMonth} ${startOfWeekYear} - ${endOfWeekMonth} ${endOfWeekYear}` }
+            </p>
+            <button onClick={() => handleToday()}>Today</button>
+            <button className="next-week-btn" onClick={() => handleNextWeek()}>&gt;</button>
+          </div>
+
+          <div className="day-headers-row">
+            {days.map((day) => (
+              <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
+                <p>{day.format("ddd D")}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="week-events" ref={scrollRef}>
+            {days.map((day) => (
               <DayColumn key={day.toString()} date={day} onViewChange={onViewChange} onDateChange={onDateChange} />
-          ))}
+            ))}
+          </div>
+        </div>
+
+        <div className="week-sidebar">
+          <button className="close-btn" onClick={() => window.planner.closeWindow()}>x</button>
         </div>
       </div>
     </div>
