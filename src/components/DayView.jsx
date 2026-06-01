@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react"
 
 export default function DayView({ date, onViewChange, onDateChange }) {
   const currentHour = new Date().getHours()
-  const currentTimeBlock = currentHour * 2
-  const startScrollBlock = currentTimeBlock - 6 >= 0 ? currentTimeBlock - 6 : 0
+  const currentMinute = new Date().getMinutes()
+  const currentTimePosition = currentHour * 2 + currentMinute / 30
+  const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   const scrollRef = useRef(null)
   useEffect(() => {
@@ -32,6 +33,7 @@ export default function DayView({ date, onViewChange, onDateChange }) {
         </div>
         <div className="dayview-content">
           <div className="schedule" ref={scrollRef}>
+            <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
             <DayColumn date={date} onViewChange={onViewChange} onDateChange={onDateChange} />
           </div>
           <div className="dayview-sidebar">

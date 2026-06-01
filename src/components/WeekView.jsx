@@ -23,8 +23,9 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
 
   const currentHour = new Date().getHours()
-  const currentTimeBlock = currentHour * 2
-  const startScrollBlock = currentTimeBlock - 6 >= 0 ? currentTimeBlock - 6 : 0
+  const currentMinute = new Date().getMinutes()
+  const currentTimePosition = currentHour * 2 + currentMinute / 30
+  const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   const scrollRef = useRef(null)
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
           </div>
 
           <div className="week-events" ref={scrollRef}>
+            <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
             {days.map((day) => (
               <DayColumn key={day.toString()} date={day} onViewChange={onViewChange} onDateChange={onDateChange} />
             ))}

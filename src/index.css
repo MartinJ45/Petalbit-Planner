@@ -84,6 +84,17 @@ body {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     overflow-y: auto;
+    position: relative;
+}
+
+.current-time-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: red;
+    z-index: 2;
+    pointer-events: none;
 }
 
 .week-events::-webkit-scrollbar {
@@ -128,6 +139,7 @@ body {
     background-color: lightpink;
     height: 100%;
     overflow-y: auto;
+    position: relative;
 }
 
 .dayview-sidebar {
