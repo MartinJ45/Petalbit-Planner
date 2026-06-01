@@ -1,5 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require("electron")
 const path = require("path")
+const { initDb } = require("../src/db/database")
+require("./ipcHandlers")
 
 export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
 
@@ -38,6 +40,7 @@ ipcMain.handle("window:close", () => {
 })
 
 app.whenReady().then(() => {
+    initDb()
     createWindow()
 
     app.on("activate", () => {
