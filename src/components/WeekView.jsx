@@ -1,6 +1,8 @@
 import DayColumn from "./DayColumn.jsx"
+import WinButtonRow from "./WinButtonRow.jsx"
+import TaskList from "./TaskList.jsx"
 import dayjs from "dayjs"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   function handlePrevWeek() {
@@ -16,9 +18,14 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     onDateChange(newStartOfWeek)
   }
 
+  async function handleTaskUpdate(updatedTask) {
+    const result = await window.planner.updateTask(updatedTask.taskID, updatedTask)
+  }
+
   const days = Array.from({ length: 7 }, (_, i) => {
     return startOfWeek.add(i, "day")
   })
+  const [weekTasks, setWeekTasks] = useState({})
   const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
   const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
 
@@ -33,6 +40,17 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
       scrollRef.current.scrollTop = window.innerHeight * 0.04 * startScrollBlock
     }
   }, [])
+
+  useEffect(() => {
+    async function loadWeekTasks() {
+      const tasksByDate = {}
+      for (const day of days) {
+        tasksByDate[day.format("YYYY-MM-DD")] = await window.planner.getTasksByDate(day.format("YYYY-MM-DD"))
+      }
+      setWeekTasks(tasksByDate)
+    }
+    loadWeekTasks()
+  }, [days])
 
   return (
     <div className="container">
@@ -53,6 +71,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
             {days.map((day) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
                 <p>{day.format("ddd D")}</p>
+                <TaskList tasks={weekTasks[day.format("YYYY-MM-DD")]} onTaskUpdate={handleTaskUpdate} />
               </div>
             ))}
           </div>
@@ -66,7 +85,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
         </div>
 
         <div className="week-sidebar">
-          <button className="close-btn" onClick={() => window.planner.closeWindow()}>x</button>
+          <WinButtonRow />
         </div>
       </div>
     </div>

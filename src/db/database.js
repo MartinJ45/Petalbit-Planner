@@ -14,8 +14,9 @@ function initDb() {
             taskID          INTEGER PRIMARY KEY AUTOINCREMENT,
             taskTitle       TEXT NOT NULL,
             taskDescription TEXT,
-            taskLocation    TEXT,
             taskDate        TEXT,
+            taskReminder    TEXT,
+            taskAlarm       TEXT,
             taskColor       TEXT DEFAULT "blue",
             taskIsDone      INTEGER DEFAULT 0
         );
@@ -29,6 +30,12 @@ function initDb() {
             eventTime           TEXT,
             eventDuration       INTEGER,
             eventColor          TEXT DEFAULT "blue"
+        );
+
+        CREATE TABLE IF NOT EXISTS Notes (
+            noteID      INTEGER PRIMARY KEY AUTOINCREMENT,
+            noteContent TEXT,
+            eventDate   TEXT
         );
         `)
     return db

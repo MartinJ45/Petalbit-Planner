@@ -1,12 +1,17 @@
+import TaskForm from "./TaskForm.jsx"
+import TaskList from "./TaskList.jsx"
 import DayColumn from "./DayColumn.jsx"
+import WinButtonRow from "./WinButtonRow.jsx"
 import dayjs from "dayjs"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
-export default function DayView({ date, onViewChange, onDateChange }) {
+export default function DayView({ date, onViewChange, onDateChange, currentItem, onItemExpand }) {
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
+
+  const [tasks, setTasks] = useState([])
 
   const scrollRef = useRef(null)
   useEffect(() => {
@@ -15,10 +20,35 @@ export default function DayView({ date, onViewChange, onDateChange }) {
     }
   }, [])
 
+  useEffect(() => {
+    async function loadTasks() {
+      const result = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
+      setTasks(result)
+    }
+    loadTasks()
+  }, [date])
+
+  async function handleTaskCreate(task) {
+    task.taskDate = date.format("YYYY-MM-DD")
+    const newTask = await window.planner.createTask(task)
+    setTasks((prevTasks) => [...prevTasks, newTask])
+  }
+
+  async function handleTaskUpdate(updatedTask) {
+    const result = await window.planner.updateTask(updatedTask.taskID, updatedTask)
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => (task.taskID === result.taskID ? result : task))
+    )
+  }
+
+  async function handleTaskDelete(taskID) {
+    await window.planner.deleteTask(taskID)
+    setTasks((prevTasks) => prevTasks.filter((task) => task.taskID !== taskID))
+  }
+
   return (
     <div className="container">
       <div className="page">
-        {/* <button onClick={() => onViewChange("week")}>Week</button> */}
         <div className="dayview-header">
           <button className="day-nav-btn" onClick={() => onViewChange("week")}>&lt;</button>
           <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week")); }}>S</button>
@@ -38,16 +68,34 @@ export default function DayView({ date, onViewChange, onDateChange }) {
           </div>
           <div className="dayview-sidebar">
             <div className="ToDo">
-              <p>To Do</p>
+              <div className="ToDo-container">
+                <p>To Do</p>
+                <TaskList tasks={tasks} onItemExpand={onItemExpand} onTaskUpdate={handleTaskUpdate} className="-big"/>
+                <button className="add-task-btn" onClick={() => onItemExpand({ type: "task", obj: null })}>&#43;</button>
+              </div>
             </div>
             <div className="Notes">
-              <p>Notes</p>
+              <div className="Notes-container">
+                <p>Notes</p>
+                <button className="expand-btn" onClick={() => onItemExpand({ type: "notes", obj: null })}>&gt;</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
       <div className="page">
-        <button className="close-btn" onClick={() => window.planner.closeWindow()}>x</button>
+        <WinButtonRow />
+        { currentItem.type === "task" && <TaskForm onTaskCreate={handleTaskCreate} 
+                                                   onTaskUpdate={handleTaskUpdate} 
+                                                   onTaskDelete={handleTaskDelete}
+                                                   onClose={() => onItemExpand({ type: null, obj: null })} 
+                                                   existingTask={currentItem.obj} />
+        }
+        { currentItem.type === "notes" && (
+          <div>
+            <p>{currentItem.type}</p>
+          </div>
+        ) }
       </div>
     </div>
   )

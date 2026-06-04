@@ -3,13 +3,13 @@ const path = require("path")
 const { initDb } = require("../src/db/database")
 require("./ipcHandlers")
 
-export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
-
 const WIDTH = 1136;
 const HEIGHT = 800;
 
+let win;
+
 function createWindow() {
-    const win = new BrowserWindow({
+    win = new BrowserWindow({
         width: WIDTH,
         height: HEIGHT,
         frame: false,
@@ -34,6 +34,10 @@ function createWindow() {
         win.loadFile(path.join(__dirname, "../dist/index.html"))
     }
 }
+
+ipcMain.handle("window:minimize", () => {
+    win.minimize()
+})
 
 ipcMain.handle("window:close", () => {
     app.quit()

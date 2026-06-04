@@ -2,6 +2,15 @@ body {
     margin: 0;
 }
 
+p {
+    margin: 0;
+}
+
+textarea {
+    resize: none;
+    height: 16vh;
+}
+
 .container {
     display: flex;
     width: 100vw;
@@ -11,6 +20,7 @@ body {
 .page {
     flex: 1;
     border-right: 1px solid black;
+    position: relative;
 }
 
 .week-content {
@@ -72,7 +82,7 @@ body {
 .day-header {
     background-color: lightseagreen;
     padding: 1vh;
-    height: 4vh;
+    /* height: 4vh; */
     text-align: center;
     cursor: pointer;
     position: sticky;
@@ -105,10 +115,24 @@ body {
     height: 4vh;
 }
 
-.close-btn {
+.win-btn-row {
     position: absolute;
     top: 2vh;
     right: 2vw;
+}
+
+.notif-btn-row {
+    margin-left: 10vw;
+}
+
+.win-btn {
+    margin-left: 0.5vw;
+    cursor: pointer;
+    height: 3vh;
+    width: 3vh;
+}
+
+.edit-task-btn {
     cursor: pointer;
 }
 
@@ -150,8 +174,82 @@ body {
 
 .ToDo {
     background-color: lightyellow;
+    overflow-y: auto;
+    height: 44vh;
+    /* position: relative; */
+}
+
+.ToDo-container, .Notes-container {
+    display: flex;
+    flex-direction: column;
+    padding: 2vh;
+    gap: 1vh;
+}
+
+.task-form {
+    position: absolute;
+    width: 75%;
+    height: 75%;
+    top: 10%;
+    left: 10%;
+    background-color: lightyellow;
+    padding: 2vh;
+    border: 1px solid black;
+}
+
+.form-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+    padding: 2vh;
+}
+
+.title-input {
+    height: 6vh;
+    margin-top: 0vh;
+}
+
+.task-item-container {
+    background-color: greenyellow;
+    display: flex;
+    margin-top: 0.5vh;
+}
+
+.task-item, .task-item-big {
+    display: flex;
+    background-color: lightgoldenrodyellow;
+    cursor: pointer;
+    position: relative;
+    width: 100%;
+}
+
+.task-item-big {
+    margin-top: 1vh;
+    height: 6vh;
+    gap: 1vw;
+    align-items: center;
+}
+
+.task-item-big input {
+    transform: scale(1.5);
+}
+
+.add-task-btn {
+    cursor: pointer;
+    height: 3vh;
+    width: 3vh;
 }
 
 .Notes {
     background-color: lightcyan;
+    position: relative;
+}
+
+.expand-btn {
+    cursor: pointer;
+    height: 3vh;
+    width: 3vh;
+    position: absolute;
+    right: 1vh;
+    bottom: 1vh;
 }

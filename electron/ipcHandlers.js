@@ -11,3 +11,8 @@ ipcMain.handle("tasks:getByDate", (_, date) => getTasksByDate(date))
 ipcMain.handle("tasks:create", (_, task) => createTask(task))
 ipcMain.handle("tasks:update", (_, id, changes) => updateTask(id, changes))
 ipcMain.handle("tasks:delete", (_, id) => deleteTask(id))
+
+// ipcMain.handle("notes:getByDate", (_, date) => getNotesByDate(date))
+// ipcMain.handle("notes:create", (_, note) => createNotes(note))
+// ipcMain.handle("notes:update", (_, id, changes) => updateNote(id, changes))
+// ipcMain.handle("notes:delete", (_, id) => deleteNote(id))
