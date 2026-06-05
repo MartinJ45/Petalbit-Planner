@@ -35,7 +35,7 @@ function initDb() {
         CREATE TABLE IF NOT EXISTS Notes (
             noteID      INTEGER PRIMARY KEY AUTOINCREMENT,
             noteContent TEXT,
-            eventDate   TEXT
+            noteDate   TEXT
         );
         `)
     return db

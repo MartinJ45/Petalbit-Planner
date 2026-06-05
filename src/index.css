@@ -245,6 +245,16 @@ textarea {
     position: relative;
 }
 
+.note-container {
+    display: flex;
+    margin-top: 0.5vh;
+    background-color: lightsteelblue;
+}
+
+.note-item {
+    width: 100%;
+}
+
 .expand-btn {
     cursor: pointer;
     height: 3vh;

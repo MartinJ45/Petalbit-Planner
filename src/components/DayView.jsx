@@ -12,6 +12,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   const [tasks, setTasks] = useState([])
+  const [notes, setNotes] = useState(null)
 
   const scrollRef = useRef(null)
   useEffect(() => {
@@ -26,6 +27,14 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
       setTasks(result)
     }
     loadTasks()
+  }, [date])
+
+  useEffect(() => {
+    async function loadNotes() {
+      const result = await window.planner.getNotesByDate(date.format("YYYY-MM-DD"))
+      setNotes(result)
+    }
+    loadNotes()
   }, [date])
 
   async function handleTaskCreate(task) {
@@ -44,6 +53,20 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   async function handleTaskDelete(taskID) {
     await window.planner.deleteTask(taskID)
     setTasks((prevTasks) => prevTasks.filter((task) => task.taskID !== taskID))
+  }
+
+  async function handleNoteChange() {
+    if (notes.noteID) {
+      if (notes.noteContent === "") {
+        await window.planner.deleteNote(notes.noteID)
+        setNotes(null)
+      } else {
+        await window.planner.updateNote(notes.noteID, { noteContent: notes.noteContent })
+      }
+    } else {
+      const newNote = await window.planner.createNote({ noteContent: notes.noteContent, noteDate: date.format("YYYY-MM-DD") })
+      setNotes(newNote)
+    }
   }
 
   return (
@@ -77,6 +100,10 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
             <div className="Notes">
               <div className="Notes-container">
                 <p>Notes</p>
+                <div className="note-container">
+                  <textarea className="note-item" placeholder="Add Note" value={notes?.noteContent ?? ""} 
+                            onChange={(e) => setNotes({...notes, noteContent : e.target.value})} onBlur={handleNoteChange} />
+                </div>
                 <button className="expand-btn" onClick={() => onItemExpand({ type: "notes", obj: null })}>&gt;</button>
               </div>
             </div>

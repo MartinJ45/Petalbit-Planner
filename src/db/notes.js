@@ -1,7 +1,7 @@
 const { getDb } = require("./database")
 
 function getNotesByDate(date) {
-    return getDb().prepare(`SELECT * FROM Notes WHERE noteDate = ?`).all(date)
+    return getDb().prepare(`SELECT * FROM Notes WHERE noteDate = ?`).get(date)
 }
 
 function createNote(note) {
