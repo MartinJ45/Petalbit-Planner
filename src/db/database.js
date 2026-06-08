@@ -27,8 +27,10 @@ function initDb() {
             eventDescription    TEXT,
             eventLocation       TEXT,
             eventDate           TEXT,
-            eventTime           TEXT,
-            eventDuration       INTEGER,
+            eventStartTime      TEXT,
+            eventEndTime        INTEGER,
+            eventReminder       TEXT,
+            eventAlarm          TEXT,
             eventColor          TEXT DEFAULT "blue"
         );
 

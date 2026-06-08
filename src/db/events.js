@@ -1,13 +1,13 @@
 const { getDb } = require("./database")
 
 function getEventsByDate(date) {
-    return getDb().prepare(`SELECT * FROM Events WHERE eventDate = ? ORDER BY eventTime ASC`).all(date)
+    return getDb().prepare(`SELECT * FROM Events WHERE eventDate = ? ORDER BY eventStartTime ASC`).all(date)
 }
 
 function createEvent(event) {
-    const { eventTitle, eventDescription, eventLocation, eventDate, eventTime, eventDuration, eventColor } = event
-    const result = getDb().prepare(`INSERT INTO Events (eventTitle, eventDescription, eventLocation, eventDate, eventTime, eventDuration, eventColor) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-                          .run(eventTitle, eventDescription, eventLocation, eventDate, eventTime, eventDuration, eventColor ?? "blue")
+    const { eventTitle, eventDescription, eventLocation, eventDate, eventStartTime, eventEndTime, eventReminder, eventAlarm, eventColor } = event
+    const result = getDb().prepare(`INSERT INTO Events (eventTitle, eventDescription, eventLocation, eventDate, eventStartTime, eventEndTime, eventReminder, eventAlarm, eventColor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+                          .run(eventTitle, eventDescription, eventLocation, eventDate, eventStartTime, eventEndTime, eventReminder, eventAlarm, eventColor || "blue")
     return { eventID: result.lastInsertRowid, ...event }
 }
 

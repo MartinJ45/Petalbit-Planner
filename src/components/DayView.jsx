@@ -1,4 +1,5 @@
 import TaskForm from "./TaskForm.jsx"
+import EventForm from "./EventForm.jsx"
 import TaskList from "./TaskList.jsx"
 import DayColumn from "./DayColumn.jsx"
 import WinButtonRow from "./WinButtonRow.jsx"
@@ -12,6 +13,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   const [tasks, setTasks] = useState([])
+  const [events, setEvents] = useState([])
   const [notes, setNotes] = useState(null)
 
   const scrollRef = useRef(null)
@@ -30,6 +32,14 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   }, [date])
 
   useEffect(() => {
+    async function loadEvents() {
+      const result = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
+      setEvents(result)
+    }
+    loadEvents()
+  }, [date])
+
+  useEffect(() => {
     async function loadNotes() {
       const result = await window.planner.getNotesByDate(date.format("YYYY-MM-DD"))
       setNotes(result)
@@ -37,6 +47,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     loadNotes()
   }, [date])
 
+  // Task Handlers
   async function handleTaskCreate(task) {
     task.taskDate = date.format("YYYY-MM-DD")
     const newTask = await window.planner.createTask(task)
@@ -53,6 +64,25 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   async function handleTaskDelete(taskID) {
     await window.planner.deleteTask(taskID)
     setTasks((prevTasks) => prevTasks.filter((task) => task.taskID !== taskID))
+  }
+
+  // Event Handlers
+  async function handleEventCreate(event) {
+    event.eventDate = date.format("YYYY-MM-DD")
+    const newEvent = await window.planner.createEvent(event)
+    setEvents((prevEvents) => [...prevEvents, newEvent])
+  }
+
+  async function handleEventUpdate(updatedEvent) {
+    const result = await window.planner.updateEvent(updatedEvent.eventID, updatedEvent)
+    setEvents((prevEvents) =>
+      prevEvents.map((event) => (event.eventID === result.eventID ? result : event))
+    )
+  }
+
+  async function handleEventDelete(eventID) {
+    await window.planner.deleteEvent(eventID)
+    setEvents((prevEvents) => prevEvents.filter((event) => event.eventID !== eventID))
   }
 
   async function handleNoteChange() {
@@ -73,7 +103,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     <div className="container">
       <div className="page">
         <div className="dayview-header">
-          <button className="day-nav-btn" onClick={() => onViewChange("week")}>&lt;</button>
+          <button className="day-nav-btn" onClick={() => { onViewChange("week"); onItemExpand({type: null, obj: null}); }}>&lt;</button>
           <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week")); }}>S</button>
           <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(1, "day")); }}>M</button>
           <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(2, "day")); }}>T</button>
@@ -87,7 +117,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
         <div className="dayview-content">
           <div className="schedule" ref={scrollRef}>
             <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
-            <DayColumn date={date} onViewChange={onViewChange} onDateChange={onDateChange} />
+            <DayColumn date={date} events={events} onViewChange={onViewChange} onDateChange={onDateChange} onItemExpand={onItemExpand} />
           </div>
           <div className="dayview-sidebar">
             <div className="ToDo">
@@ -123,6 +153,12 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
             <p>{currentItem.type}</p>
           </div>
         ) }
+        { currentItem.type === "event" && <EventForm onEventCreate={handleEventCreate} 
+                                                     onEventUpdate={handleEventUpdate} 
+                                                     onEventDelete={handleEventDelete}
+                                                     onClose={() => onItemExpand({ type: null, obj: null })} 
+                                                     existingEvent={currentItem.obj} />
+        }
       </div>
     </div>
   )

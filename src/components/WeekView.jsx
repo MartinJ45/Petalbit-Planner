@@ -26,6 +26,8 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     return startOfWeek.add(i, "day")
   })
   const [weekTasks, setWeekTasks] = useState({})
+  const [weekEvents, setWeekEvents] = useState({})
+
   const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
   const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
 
@@ -52,6 +54,21 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     loadWeekTasks()
   }, [days])
 
+  useEffect(() => {
+    async function loadWeekEvents() {
+      const eventsByDate = {}
+      for (const day of days) {
+        eventsByDate[day.format("YYYY-MM-DD")] = await window.planner.getEventsByDate(day.format("YYYY-MM-DD"))
+      }
+      setWeekEvents(eventsByDate)
+    }
+    loadWeekEvents()
+  }, [days])
+
+  const hasTasks = Object.values(weekTasks).some(
+    (arr) => arr && arr.length > 0
+  )
+
   return (
     <div className="container">
       <div className="week-content">
@@ -71,6 +88,13 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
             {days.map((day) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
                 <p>{day.format("ddd D")}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className={`week-tasks-row ${hasTasks ? "" : "empty"}`}>
+            {days.map((day) => (
+              <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
                 <TaskList tasks={weekTasks[day.format("YYYY-MM-DD")]} onTaskUpdate={handleTaskUpdate} />
               </div>
             ))}
@@ -79,7 +103,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
           <div className="week-events" ref={scrollRef}>
             <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
             {days.map((day) => (
-              <DayColumn key={day.toString()} date={day} onViewChange={onViewChange} onDateChange={onDateChange} />
+              <DayColumn key={day.toString()} date={day} events={weekEvents[day.format("YYYY-MM-DD")]} onViewChange={onViewChange} onDateChange={onDateChange} />
             ))}
           </div>
         </div>

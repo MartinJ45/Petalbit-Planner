@@ -17,6 +17,21 @@ textarea {
     height: 100vh;
 }
 
+.draggable-area {
+    -webkit-app-region: drag;
+    /* background-color: lime; */
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6vh;
+    width: 100%;
+    z-index: -1;
+}
+
+button {
+    -webkit-app-region: no-drag;
+}
+
 .page {
     flex: 1;
     border-right: 1px solid black;
@@ -77,6 +92,22 @@ textarea {
     grid-template-columns: repeat(7, 1fr);
     grid-column: 1 / -1;
     padding-right: 1vw;
+    height: 4vh;
+    /* overflow-y: auto; */
+}
+
+.week-tasks-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-column: 1 / -1;
+    padding-right: 1vw;
+    max-height: 20vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.week-tasks-row.empty {
+    height: 0;
 }
 
 .day-header {
@@ -112,6 +143,8 @@ textarea {
 }
 
 .time-block {
+    display: flex;
+    gap: 5%;
     height: 4vh;
 }
 
@@ -207,6 +240,11 @@ textarea {
 .title-input {
     height: 6vh;
     margin-top: 0vh;
+}
+
+.time-input {
+    height: 6vh;
+    width: 30%;
 }
 
 .task-item-container {

@@ -14,6 +14,9 @@ export default function App() {
 
   return (
     <div className="container">
+      <div className="draggable-area">
+
+      </div>
       {view === "day" && <DayView date={selectedDate} onViewChange={setView} onDateChange={setSelectedDate} 
                                   currentItem={expandedItem} onItemExpand={setExpandedItem} />}
       {view === "week" && <WeekView startOfWeek={startOfWeek} onViewChange={setView} onDateChange={setSelectedDate}  />}
