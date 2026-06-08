@@ -9,7 +9,7 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
 
   const [eventTitle, setEventTitle] = useState(existingEvent.eventID ? existingEvent.eventTitle : "")
   const [eventStartTime, setEventStartTime] = useState(existingEvent.eventStartTime)
-  const [eventEndTime, setEventEndTime] = useState(addTime(existingEvent.eventStartTime, 30))
+  const [eventEndTime, setEventEndTime] = useState(existingEvent.eventID ? existingEvent.eventEndTime : addTime(existingEvent.eventStartTime, 30))
   const [eventDescription, setEventDescription] = useState(existingEvent.eventID ? existingEvent.eventDescription : "")
   const [eventLocation, setEventLocation] = useState(existingEvent.eventID ? existingEvent.eventLocation : "")
   const [eventReminder, setEventReminder] = useState(existingEvent.eventID ? existingEvent.eventReminder : "")
@@ -19,7 +19,7 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
   useEffect(() => {
     setEventTitle(existingEvent.eventID ? existingEvent.eventTitle : "")
     setEventStartTime(existingEvent.eventStartTime)
-    setEventEndTime(addTime(existingEvent.eventStartTime, 30))
+    setEventEndTime(existingEvent.eventID ? existingEvent.eventEndTime : addTime(existingEvent.eventStartTime, 30))
     setEventDescription(existingEvent.eventID ? existingEvent.eventDescription : "")
     setEventLocation(existingEvent.eventID ? existingEvent.eventLocation : "")
     setEventReminder(existingEvent.eventID ? existingEvent.eventReminder : "")
