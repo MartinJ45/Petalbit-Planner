@@ -4,10 +4,10 @@ export default function DayColumn({ date, events, onViewChange, onDateChange, on
   if (events) {
     for (const event of events) {
       const [startHour, startMinute] = event.eventStartTime.split(":").map((num) => parseInt(num))
-      const startBlock = (startHour * 2) + (startMinute / 30)
+      const startBlock = Math.floor((startHour * 2) + (startMinute / 30))
 
       const [endHour, endMinute] = event.eventEndTime.split(":").map((num) => parseInt(num))
-      const endBlock = (endHour * 2) + (endMinute / 30)
+      const endBlock = Math.floor((endHour * 2) + (endMinute / 30))
 
       for (let k = startBlock; k < endBlock; k += 1) {
         if (k == startBlock) {
@@ -18,8 +18,6 @@ export default function DayColumn({ date, events, onViewChange, onDateChange, on
       }
     }
   }
-
-  const prevID = -1
 
   return (
     <div className="day-column">
