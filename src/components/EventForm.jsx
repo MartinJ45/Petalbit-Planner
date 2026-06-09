@@ -10,6 +10,8 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
   const [eventTitle, setEventTitle] = useState(existingEvent.eventID ? existingEvent.eventTitle : "")
   const [eventStartTime, setEventStartTime] = useState(existingEvent.eventStartTime)
   const [eventEndTime, setEventEndTime] = useState(existingEvent.eventID ? existingEvent.eventEndTime : addTime(existingEvent.eventStartTime, 30))
+  const [pattern, setPattern] = useState(existingEvent.eventID ? existingEvent.pattern : "")
+  const [patternEndDate, setPatternEndDate] = useState(existingEvent.eventID ? existingEvent.patternEndDate : "")
   const [eventDescription, setEventDescription] = useState(existingEvent.eventID ? existingEvent.eventDescription : "")
   const [eventLocation, setEventLocation] = useState(existingEvent.eventID ? existingEvent.eventLocation : "")
   const [eventReminder, setEventReminder] = useState(existingEvent.eventID ? existingEvent.eventReminder : "")
@@ -20,6 +22,8 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
     setEventTitle(existingEvent.eventID ? existingEvent.eventTitle : "")
     setEventStartTime(existingEvent.eventStartTime)
     setEventEndTime(existingEvent.eventID ? existingEvent.eventEndTime : addTime(existingEvent.eventStartTime, 30))
+    setPattern(existingEvent.eventID ? existingEvent.pattern : "")
+    setPatternEndDate(existingEvent.eventID ? existingEvent.patternEndDate : "")
     setEventDescription(existingEvent.eventID ? existingEvent.eventDescription : "")
     setEventLocation(existingEvent.eventID ? existingEvent.eventLocation : "")
     setEventReminder(existingEvent.eventID ? existingEvent.eventReminder : "")
@@ -33,7 +37,7 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
     if (!eventTitle.trim()) return 
 
     if (opp === "create") {
-      onEventCreate({eventTitle, eventStartTime, eventEndTime, eventDescription, eventLocation, eventReminder, eventAlarm, eventColor})
+      onEventCreate({eventTitle, eventStartTime, eventEndTime, pattern, patternEndDate, eventDescription, eventLocation, eventReminder, eventAlarm, eventColor})
       setEventTitle("")
       setEventDescription("")
       setEventLocation("")
@@ -41,7 +45,7 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
       setEventAlarm("")
       setEventColor("")
     } else if (opp === "update") {
-      onEventUpdate({eventID: existingEvent.eventID, eventTitle, eventStartTime, eventEndTime, eventDescription, eventLocation, eventReminder, eventAlarm, eventColor})
+      onEventUpdate({eventID: existingEvent.eventID, eventTitle, eventStartTime, eventEndTime, pattern, patternEndDate, eventDescription, eventLocation, eventReminder, eventAlarm, eventColor})
       onClose()
     } else if (opp === "delete") {
       onEventDelete(existingEvent.eventID)
@@ -61,15 +65,15 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
         <input className="time-input" type="text" value={eventEndTime} onChange={(e) => setEventEndTime(e.target.value)} />
                 
         <div className="notif-btn-row">
-          <button className="win-btn" onClick={() => setEventReminder("10 minutes")}>10</button>
-          <button className="win-btn" onClick={() => setEventReminder("30 minutes")}>30</button>
-          <button className="win-btn" onClick={() => setEventReminder("1 hour")}>1</button>
+          <button className="win-btn" onClick={() => setEventReminder("10")}>10</button>
+          <button className="win-btn" onClick={() => setEventReminder("30")}>30</button>
+          <button className="win-btn" onClick={() => setEventReminder("60")}>1</button>
           <button className="win-btn" onClick={() => setEventReminder("")}>C</button>
         </div>
         <div className="notif-btn-row">
-          <button className="win-btn" onClick={() => setEventAlarm("10 minutes")}>10</button>
-          <button className="win-btn" onClick={() => setEventAlarm("30 minutes")}>30</button>
-          <button className="win-btn" onClick={() => setEventAlarm("1 hour")}>1</button>
+          <button className="win-btn" onClick={() => setEventAlarm("10")}>10</button>
+          <button className="win-btn" onClick={() => setEventAlarm("30")}>30</button>
+          <button className="win-btn" onClick={() => setEventAlarm("60")}>1</button>
           <button className="win-btn" onClick={() => setEventAlarm("")}>C</button>
         </div>
         Color:
