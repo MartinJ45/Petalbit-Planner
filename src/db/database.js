@@ -1,6 +1,7 @@
 const Database = require("better-sqlite3")
 const { app } = require("electron")
 const path = require("path")
+const runMigrations = require("./migration.js")
 
 let db
 
@@ -8,6 +9,7 @@ function initDb() {
     const dbPath = path.join(app.getPath("userData"), "planner.db")
     db = new Database(dbPath)
     db.pragma("journal_mode = WAL")
+    db.pragma("busy_timeout = 5000")
 
     db.exec(`
         CREATE TABLE IF NOT EXISTS Tasks (
@@ -29,6 +31,8 @@ function initDb() {
             eventDate           TEXT,
             eventStartTime      TEXT,
             eventEndTime        INTEGER,
+            pattern             TEXT,
+            patternEndDate      TEXT,
             eventReminder       TEXT,
             eventAlarm          TEXT,
             eventColor          TEXT DEFAULT "blue"
@@ -40,6 +44,8 @@ function initDb() {
             noteDate   TEXT
         );
         `)
+    
+    runMigrations(db)
     return db
 }
 
