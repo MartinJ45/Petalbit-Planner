@@ -14,6 +14,9 @@ export default defineConfig({
             },
             {
                 entry: "electron/preload.js",
+            },
+            {
+                entry: "electron/notifications.js",
             }
         ])
     ]

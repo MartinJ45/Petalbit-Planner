@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require("electron")
 const path = require("path")
 const { initDb } = require("../src/db/database")
+const { initNotifications } = require("./notifications")
 require("./ipcHandlers")
 
 const WIDTH = 1136;
@@ -46,6 +47,7 @@ ipcMain.handle("window:close", () => {
 app.whenReady().then(() => {
     initDb()
     createWindow()
+    initNotifications()
 
     app.on("activate", () => {
         if (BrowserWindow.getAllWindows().length === 0) createWindow();
