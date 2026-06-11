@@ -18,4 +18,5 @@ contextBridge.exposeInMainWorld("planner", {
 
     closeWindow: () => ipcRenderer.invoke("window:close"),
     minimizeWindow: () => ipcRenderer.invoke("window:minimize"),
+    setTheme: (theme) => ipcRenderer.send("set-theme", theme)
 })

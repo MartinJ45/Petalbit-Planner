@@ -1,3 +1,4 @@
+import useTheme from "../assets"
 import TaskForm from "./TaskForm.jsx"
 import EventForm from "./EventForm.jsx"
 import TaskList from "./TaskList.jsx"
@@ -7,6 +8,8 @@ import dayjs from "dayjs"
 import { useEffect, useRef, useState } from "react"
 
 export default function DayView({ date, onViewChange, onDateChange, currentItem, onItemExpand }) {
+  const {theme, toggleTheme, assets} = useTheme()
+
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
@@ -121,6 +124,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
           </div>
           <div className="dayview-sidebar">
             <div className="ToDo">
+              {/* <img src={assets.test} className="testing" /> */}
               <div className="ToDo-container">
                 <p>To Do</p>
                 <TaskList tasks={tasks} onItemExpand={onItemExpand} onTaskUpdate={handleTaskUpdate} className="-big"/>

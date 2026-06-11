@@ -209,7 +209,7 @@ button {
     background-color: lightyellow;
     overflow-y: auto;
     height: 44vh;
-    /* position: relative; */
+    position: relative;
 }
 
 .ToDo-container, .Notes-container {
@@ -217,6 +217,16 @@ button {
     flex-direction: column;
     padding: 2vh;
     gap: 1vh;
+}
+
+.testing {
+    position: absolute;
+    image-rendering: pixelated;
+    pointer-events: none;
+    user-select: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 .task-form {

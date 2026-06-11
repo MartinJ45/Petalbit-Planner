@@ -57,3 +57,7 @@ app.whenReady().then(() => {
 app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit()
 })
+
+ipcMain.on("set-theme", (event, theme) => {
+    // placeholder
+})
