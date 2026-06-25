@@ -50,6 +50,8 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
       end = start
     }
 
+    if (start > end) return
+
     if (opp === "create") {
       onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
                      endDateTime : end, allDay, recurrenceRule, reminderMinutes, alarm, color})
