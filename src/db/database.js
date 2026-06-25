@@ -12,36 +12,54 @@ function initDb() {
     db.pragma("busy_timeout = 5000")
 
     db.exec(`
-        CREATE TABLE IF NOT EXISTS Tasks (
-            taskID          INTEGER PRIMARY KEY AUTOINCREMENT,
-            taskTitle       TEXT NOT NULL,
-            taskDescription TEXT,
-            taskDate        TEXT,
-            taskReminder    TEXT,
-            taskAlarm       TEXT,
-            taskColor       TEXT DEFAULT "blue",
-            taskIsDone      INTEGER DEFAULT 0
+        CREATE TABLE IF NOT EXISTS Calendars(
+            calendarID          INTEGER PRIMARY KEY AUTOINCREMENT,
+            name                TEXT NOT NULL,
+            color               TEXT DEFAULT "blue",
+            provider            TEXT,
+            remoteCalendarID    TEXT
         );
 
         CREATE TABLE IF NOT EXISTS Events (
             eventID             INTEGER PRIMARY KEY AUTOINCREMENT,
-            eventTitle          TEXT NOT NULL,
-            eventDescription    TEXT,
-            eventLocation       TEXT,
-            eventDate           TEXT,
-            eventStartTime      TEXT,
-            eventEndTime        INTEGER,
-            pattern             TEXT,
-            patternEndDate      TEXT,
-            eventReminder       TEXT,
-            eventAlarm          TEXT,
-            eventColor          TEXT DEFAULT "blue"
+            calendarID          INTEGER NOT NULL,
+            type                TEXT,
+            isComplete          INTEGER DEFAULT 0,
+            title               TEXT,
+            description         TEXT,
+            location            TEXT,
+            startDateTime       TEXT NOT NULL,
+            endDateTime         TEXT,
+            allDay              INTEGER DEFAULT 0,
+            recurrenceRule      TEXT,
+            reminderMinutes     INTEGER DEFAULT 0,
+            alarm               INTEGER DEFAULT 0,
+            color               TEXT DEFAULT "blue",
+            createdAt           TEXT DEFAULT CURRENT_TIMESTAMP,
+            updatedAt           TEXT DEFAULT CURRENT_TIMESTAMP,
+
+            FOREIGN KEY (calendarID)
+                REFERENCES Calendars(calendarID)
         );
 
         CREATE TABLE IF NOT EXISTS Notes (
-            noteID      INTEGER PRIMARY KEY AUTOINCREMENT,
-            noteContent TEXT,
-            noteDate   TEXT
+            noteID              INTEGER PRIMARY KEY AUTOINCREMENT,
+            content             TEXT,
+            date                TEXT,
+            createdAt           TEXT DEFAULT CURRENT_TIMESTAMP,
+            updatedAt           TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS EventSync (
+            syncID              INTEGER PRIMARY KEY AUTOINCREMENT,
+            eventID             INTEGER NOT NULL,
+            provider            TEXT,
+            remoteEventID       TEXT,
+            iCalUID             TEXT,
+            etag                TEXT,
+            lastSyncedAt        TEXT,
+            FOREIGN KEY (eventID)
+                REFERENCES Events(eventID)
         );
         `)
     

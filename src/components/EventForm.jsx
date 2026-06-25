@@ -1,51 +1,64 @@
 import { useState, useEffect } from "react";
+import { IMaskInput } from "react-imask"
+import dayjs from "dayjs"
+import utc from "dayjs/plugin/utc"
+import timezone from "dayjs/plugin/timezone"
 
-export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete, onClose, existingEvent }) {
-  function addTime(startTime, minutes) {
-    const [startHours, startMinutes] = startTime.split(":").map((num) => (parseInt(num, 10)))
+dayjs.extend(utc)
+dayjs.extend(timezone)
 
-    return `${startHours + Math.floor((startMinutes + minutes) / 60)}:${String((startMinutes + minutes) % 60).padEnd(2, "0")}`
-  }
+export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventDelete, onClose, existingEvent }) {
+  const calendarID = 1
+  const [title, setTitle] = useState(existingEvent.eventID ? existingEvent.title : "")
+  const [description, setDescription] = useState(existingEvent.eventID ? existingEvent.description : "")
+  const [location, setLocation] = useState(existingEvent.eventID ? existingEvent.location : "")
 
-  const [eventTitle, setEventTitle] = useState(existingEvent.eventID ? existingEvent.eventTitle : "")
-  const [eventStartTime, setEventStartTime] = useState(existingEvent.eventStartTime)
-  const [eventEndTime, setEventEndTime] = useState(existingEvent.eventID ? existingEvent.eventEndTime : addTime(existingEvent.eventStartTime, 30))
-  const [pattern, setPattern] = useState(existingEvent.eventID ? existingEvent.pattern : "")
-  const [patternEndDate, setPatternEndDate] = useState(existingEvent.eventID ? existingEvent.patternEndDate : "")
-  const [eventDescription, setEventDescription] = useState(existingEvent.eventID ? existingEvent.eventDescription : "")
-  const [eventLocation, setEventLocation] = useState(existingEvent.eventID ? existingEvent.eventLocation : "")
-  const [eventReminder, setEventReminder] = useState(existingEvent.eventID ? existingEvent.eventReminder : "")
-  const [eventAlarm, setEventAlarm] = useState(existingEvent.eventID ? existingEvent.eventAlarm : "")
-  const [eventColor, setEventColor] = useState(existingEvent.eventID ? existingEvent.eventColor : "blue")
+  const [startTime, setStartTime] = useState(dayjs(existingEvent.startDateTime).format("HH:mm"))
+  const [endTime, setEndTime] = useState(existingEvent.eventID ? dayjs(existingEvent.endDateTime).format("HH:mm") : dayjs(existingEvent.startDateTime).add(30, "minute").format("HH:mm"))
+  const [date, setDate] = useState(dayjs(existingEvent.startDateTime).format("MM/DD/YYYY"))
+  
+  const [allDay, setAllDay] = useState(existingEvent.eventID ? existingEvent.allDay : 0)
+  const [recurrenceRule, setRecurrenceRule] = useState(existingEvent.eventID ? existingEvent.recurrenceRule : "")
+  const [reminderMinutes, setReminderMinutes] = useState(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
+  const [alarm, setAlarm] = useState(existingEvent.eventID ? existingEvent.alarm : 0)
+  const [color, setColor] = useState(existingEvent.eventID ? existingEvent.color : "blue")
 
   useEffect(() => {
-    setEventTitle(existingEvent.eventID ? existingEvent.eventTitle : "")
-    setEventStartTime(existingEvent.eventStartTime)
-    setEventEndTime(existingEvent.eventID ? existingEvent.eventEndTime : addTime(existingEvent.eventStartTime, 30))
-    setPattern(existingEvent.eventID ? existingEvent.pattern : "")
-    setPatternEndDate(existingEvent.eventID ? existingEvent.patternEndDate : "")
-    setEventDescription(existingEvent.eventID ? existingEvent.eventDescription : "")
-    setEventLocation(existingEvent.eventID ? existingEvent.eventLocation : "")
-    setEventReminder(existingEvent.eventID ? existingEvent.eventReminder : "")
-    setEventAlarm(existingEvent.eventID ? existingEvent.eventAlarm : "")
-    setEventColor(existingEvent.eventID ? existingEvent.eventColor : "blue")
+    setTitle(existingEvent.eventID ? existingEvent.title : "")
+    setDescription(existingEvent.eventID ? existingEvent.description : "")
+    setLocation(existingEvent.eventID ? existingEvent.location : "")
+    setStartTime(dayjs(existingEvent.startDateTime).format("HH:mm"))
+    setEndTime(existingEvent.eventID ? dayjs(existingEvent.endDateTime).format("HH:mm") : dayjs(existingEvent.startDateTime).add(30, "minute").format("HH:mm"))
+    setDate(dayjs(existingEvent.startDateTime).format("MM/DD/YYYY"))
+    setAllDay(existingEvent.eventID ? existingEvent.allDay : 0)
+    setRecurrenceRule(existingEvent.eventID ? existingEvent.recurrenceRule : "")
+    setReminderMinutes(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
+    setAlarm(existingEvent.eventID ? existingEvent.alarm : 0)
+    setColor(existingEvent.eventID ? existingEvent.color : "blue")
   }, [existingEvent])
 
   const isEdit = !!existingEvent.eventID
 
   function handleSubmit(opp) {
-    if (!eventTitle.trim()) return 
+    const finalTitle = title.trim() || "(No title)"
+
+    const start = dayjs(date).hour(startTime.split(":")[0]).minute(startTime.split(":")[1]).second(0).millisecond(0).utc().toISOString()
+    let end
+    if (currentItem === "Event"){
+      end = dayjs(date).hour(endTime.split(":")[0]).minute(endTime.split(":")[1]).second(0).millisecond(0).utc().toISOString()
+    } else {
+      end = start
+    }
 
     if (opp === "create") {
-      onEventCreate({eventTitle, eventStartTime, eventEndTime, pattern, patternEndDate, eventDescription, eventLocation, eventReminder, eventAlarm, eventColor})
-      setEventTitle("")
-      setEventDescription("")
-      setEventLocation("")
-      setEventReminder("")
-      setEventAlarm("")
-      setEventColor("")
+      onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
+                     endDateTime : end, allDay, recurrenceRule, reminderMinutes, alarm, color})
+      setTitle("")
+      setDescription("")
+      setLocation("")
     } else if (opp === "update") {
-      onEventUpdate({eventID: existingEvent.eventID, eventTitle, eventStartTime, eventEndTime, pattern, patternEndDate, eventDescription, eventLocation, eventReminder, eventAlarm, eventColor})
+      onEventUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
+                    startDateTime : start, endDateTime : end, allDay, recurrenceRule, reminderMinutes, alarm, color})
       onClose()
     } else if (opp === "delete") {
       onEventDelete(existingEvent.eventID)
@@ -59,39 +72,49 @@ export default function EventForm({ onEventCreate, onEventUpdate, onEventDelete,
         <div className="win-btn-row">
           <button className="win-btn" onClick={onClose}>x</button>
         </div>
-        <input className="title-input" type="text" placeholder="Add Title" value={eventTitle} onChange={(e) => setEventTitle(e.target.value)} />
+        <input className="title-input" type="text" placeholder="Add Title" value={title} onChange={(e) => setTitle(e.target.value)} />
 
-        <input className="time-input" type="text" value={eventStartTime} onChange={(e) => setEventStartTime(e.target.value)} />
-        <input className="time-input" type="text" value={eventEndTime} onChange={(e) => setEventEndTime(e.target.value)} />
-                
+        <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
+                    blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
+                             DD : {mask : IMask.MaskedRange, from : 1, to : 31},
+                             YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
+                    value={date} onAccept={(value) => setDate(value)} />
+        <IMaskInput mask="00:00" placeholder="HH:MM" 
+                    blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                             MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                    value={startTime} onAccept={(value) => setStartTime(value)} />
+        { currentItem === "Event" && 
+          <IMaskInput mask="00:00" placeholder="HH:MM" 
+                      blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                              MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                      value={endTime} onAccept={(value) => setEndTime(value)} />
+        }
+
         <div className="notif-btn-row">
-          <button className="win-btn" onClick={() => setEventReminder("10")}>10</button>
-          <button className="win-btn" onClick={() => setEventReminder("30")}>30</button>
-          <button className="win-btn" onClick={() => setEventReminder("60")}>1</button>
-          <button className="win-btn" onClick={() => setEventReminder("")}>C</button>
+          <button className="win-btn" onClick={() => setReminderMinutes(10)}>10</button>
+          <button className="win-btn" onClick={() => setReminderMinutes(30)}>30</button>
+          <button className="win-btn" onClick={() => setReminderMinutes(60)}>1</button>
         </div>
         <div className="notif-btn-row">
-          <button className="win-btn" onClick={() => setEventAlarm("10")}>10</button>
-          <button className="win-btn" onClick={() => setEventAlarm("30")}>30</button>
-          <button className="win-btn" onClick={() => setEventAlarm("60")}>1</button>
-          <button className="win-btn" onClick={() => setEventAlarm("")}>C</button>
+          <button className="win-btn" onClick={() => setAlarm(1)}>Y</button>
         </div>
         Color:
         <div className="color-btn-row">
-          <button className="win-btn" onClick={() => setEventColor("blue")}>B</button>
-          <button className="win-btn" onClick={() => setEventColor("red")}>R</button>
-          <button className="win-btn" onClick={() => setEventColor("green")}>G</button>
-          <button className="win-btn" onClick={() => setEventColor("yellow")}>Y</button>
-          <button className="win-btn" onClick={() => setEventColor("purple")}>P</button>
-          <button className="win-btn" onClick={() => setEventColor("")}>C</button>
+          <button className="win-btn" onClick={() => setColor("blue")}>B</button>
+          <button className="win-btn" onClick={() => setColor("red")}>R</button>
+          <button className="win-btn" onClick={() => setColor("green")}>G</button>
+          <button className="win-btn" onClick={() => setColor("yellow")}>Y</button>
+          <button className="win-btn" onClick={() => setColor("purple")}>P</button>
+          <button className="win-btn" onClick={() => setColor("")}>C</button>
         </div>
 
-        <input className="title-input" type="text" placeholder="Add Location" value={eventLocation} onChange={(e) => setEventLocation(e.target.value)} />
-        <textarea placeholder="Add Description" value={eventDescription} onChange={(e) => setEventDescription(e.target.value)} />
+        <input className="title-input" type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
+        <textarea placeholder="Add Description" value={description} onChange={(e) => setDescription(e.target.value)} />
+        
         <button className="edit-task-btn" onClick={() => isEdit ? handleSubmit("update") : handleSubmit("create")}>
-          { isEdit ? "Update" : "Create" } Event
+          { isEdit ? "Update" : "Create" } {currentItem}
         </button>
-        { isEdit && <button className="edit-task-btn" onClick={() => handleSubmit("delete")}>Delete Event</button> }
+        { isEdit && <button className="edit-task-btn" onClick={() => handleSubmit("delete")}>Delete {currentItem}</button> }
       </div>
     </div>
   )

@@ -1,11 +1,12 @@
 const { app, BrowserWindow, ipcMain } = require("electron")
 const path = require("path")
-const { initDb } = require("../src/db/database")
+const { initDb, getDb } = require("../src/db/database")
 const { initNotifications } = require("./notifications")
-require("./ipcHandlers")
+require("../electron/ipcHandlers")
 
 const WIDTH = 1136;
 const HEIGHT = 800;
+const STORAGE_KEY = "currentCalendarID"
 
 let win;
 
@@ -36,6 +37,13 @@ function createWindow() {
     }
 }
 
+function initCalendar() {
+    const result = getDb().prepare(`SELECT calendarID FROM Calendars LIMIT 1`).get()
+    if (!result) {
+        getDb().prepare(`INSERT INTO Calendars (name) VALUES (?)`).run("DEFAULT")
+    }
+}
+
 ipcMain.handle("window:minimize", () => {
     win.minimize()
 })
@@ -46,6 +54,7 @@ ipcMain.handle("window:close", () => {
 
 app.whenReady().then(() => {
     initDb()
+    initCalendar()
     createWindow()
     initNotifications()
 

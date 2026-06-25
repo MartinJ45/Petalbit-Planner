@@ -1,33 +1,57 @@
 const { getDb } = require("./database")
 const dayjs = require("dayjs")
+const utc = require("dayjs/plugin/utc")
+const timezone = require("dayjs/plugin/timezone")
+
+dayjs.extend(utc)
+dayjs.extend(timezone)
 
 function getEventsByDate(date) {
-    return getDb().prepare(`SELECT * FROM Events WHERE eventDate = ? ORDER BY eventStartTime ASC`).all(date)
+    const start = dayjs(date).utc().startOf("day")
+    const end = start.add(1, "day")
+
+    return getDb().prepare(`SELECT * 
+                            FROM Events 
+                            WHERE startDateTime >= ? 
+                            AND startDateTime < ?
+                            AND type = 'Event'
+                            ORDER BY startDateTime ASC`).all(start.toISOString(), end.toISOString())
+}
+
+function getTasksByDate(date) {
+    const start = dayjs(date).utc().startOf("day")
+    const end = start.add(1, "day")
+
+    return getDb().prepare(`SELECT * 
+                            FROM Events 
+                            WHERE startDateTime >= ? 
+                            AND startDateTime < ?
+                            AND type = 'Task'
+                            ORDER BY startDateTime ASC`).all(start.toISOString(), end.toISOString())
 }
 
 function getUpcomingEventNotifications(date) {
-    const events = getDb().prepare(`SELECT * FROM Events 
-                                    WHERE eventDate BETWEEN ? AND ?
-                                    AND eventReminder != ''
-                                    ORDER BY eventStartTime ASC`).all(date, dayjs(date).add(1, "day").format("YYYY-MM-DD"))
+    const start = dayjs(date).utc().startOf("day")
+    const end = start.add(1, "day")
 
-    return events
-}
-
-function getUpcomingEventAlarms(datetime) {
-    const [date, startTime] = datetime.split(" ")
-    const events = getDb().prepare(`SELECT * FROM Events 
-                                    WHERE eventDate BETWEEN ? AND ?
-                                    AND eventAlarm != ''
-                                    ORDER BY eventStartTime ASC`).all(date, dayjs(date).add(1, "day"))
-
-    return events
+    return getDb().prepare(`SELECT * 
+                            FROM Events 
+                            WHERE startDateTime >= ? 
+                            AND startDateTime < ?
+                            AND reminderMinutes != 0
+                            ORDER BY startDateTime ASC`).all(dayjs(date).utc().toISOString(), end.toISOString())
 }
 
 function createEvent(event) {
-    const { eventTitle, eventDescription, eventLocation, eventDate, eventStartTime, eventEndTime, pattern, patternEndDate, eventReminder, eventAlarm, eventColor } = event
-    const result = getDb().prepare(`INSERT INTO Events (eventTitle, eventDescription, eventLocation, eventDate, eventStartTime, eventEndTime, pattern, patternEndDate, eventReminder, eventAlarm, eventColor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-                          .run(eventTitle, eventDescription, eventLocation, eventDate, eventStartTime, eventEndTime, pattern, patternEndDate, eventReminder, eventAlarm, eventColor || "blue")
+    const { calendarID, type, title, description, location, startDateTime, endDateTime, allDay, 
+            recurrenceRule, reminderMinutes, alarm, color } = event
+    const result = getDb().prepare(`INSERT INTO Events (calendarID, type, title, description, 
+                                                        location, startDateTime, endDateTime, 
+                                                        allDay, recurrenceRule, reminderMinutes, 
+                                                        alarm, color) 
+                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+                   .run(calendarID, type, title, description, location, startDateTime, endDateTime, allDay, 
+                        recurrenceRule, reminderMinutes, alarm, color)
     return { eventID: result.lastInsertRowid, ...event }
 }
 
@@ -43,4 +67,4 @@ function deleteEvent(id) {
     return { eventID: id }
 }
 
-module.exports = { getEventsByDate, getUpcomingEventNotifications, getUpcomingEventAlarms, createEvent, updateEvent, deleteEvent }
+module.exports = { getEventsByDate, getTasksByDate, getUpcomingEventNotifications, createEvent, updateEvent, deleteEvent }

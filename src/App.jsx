@@ -11,6 +11,9 @@ export default function App() {
                                             obj: null
                                           })
   const startOfWeek = selectedDate.startOf("week")
+  if (!localStorage.getItem("selectedCalendarID")) {
+    localStorage.setItem("selectedCalendarID", "1")
+  }
 
   return (
     <div className="container">

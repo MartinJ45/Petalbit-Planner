@@ -19,7 +19,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   }
 
   async function handleTaskUpdate(updatedTask) {
-    const result = await window.planner.updateTask(updatedTask.taskID, updatedTask)
+    const result = await window.planner.updateEvent(updatedTask.eventID, updatedTask)
   }
 
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -95,7 +95,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
           <div className={`week-tasks-row ${hasTasks ? "" : "empty"}`}>
             {days.map((day) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
-                <TaskList tasks={weekTasks[day.format("YYYY-MM-DD")]} onTaskUpdate={handleTaskUpdate} />
+                <TaskList tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} />
               </div>
             ))}
           </div>

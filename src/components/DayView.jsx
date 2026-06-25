@@ -1,11 +1,13 @@
 import useTheme from "../assets"
-import TaskForm from "./TaskForm.jsx"
 import EventForm from "./EventForm.jsx"
 import TaskList from "./TaskList.jsx"
 import DayColumn from "./DayColumn.jsx"
 import WinButtonRow from "./WinButtonRow.jsx"
 import dayjs from "dayjs"
+import utc from "dayjs/plugin/utc"
 import { useEffect, useRef, useState } from "react"
+
+dayjs.extend(utc)
 
 export default function DayView({ date, onViewChange, onDateChange, currentItem, onItemExpand }) {
   const {theme, toggleTheme, assets} = useTheme()
@@ -15,8 +17,8 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
-  const [tasks, setTasks] = useState([])
   const [events, setEvents] = useState([])
+  const [tasks, setTasks] = useState([])
   const [notes, setNotes] = useState(null)
 
   const scrollRef = useRef(null)
@@ -26,20 +28,19 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     }
   }, [])
 
-  useEffect(() => {
-    async function loadTasks() {
-      const result = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
-      setTasks(result)
-    }
-    loadTasks()
-  }, [date])
+  async function loadEvents() {
+    const result = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
+    setEvents(result)
+  }
+
+  async function loadTasks() {
+    const result = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
+    setTasks(result)
+  }
 
   useEffect(() => {
-    async function loadEvents() {
-      const result = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
-      setEvents(result)
-    }
     loadEvents()
+    loadTasks()
   }, [date])
 
   useEffect(() => {
@@ -50,57 +51,56 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     loadNotes()
   }, [date])
 
-  // Task Handlers
-  async function handleTaskCreate(task) {
-    task.taskDate = date.format("YYYY-MM-DD")
-    const newTask = await window.planner.createTask(task)
-    setTasks((prevTasks) => [...prevTasks, newTask])
-  }
-
-  async function handleTaskUpdate(updatedTask) {
-    const result = await window.planner.updateTask(updatedTask.taskID, updatedTask)
-    setTasks((prevTasks) =>
-      prevTasks.map((task) => (task.taskID === result.taskID ? result : task))
-    )
-  }
-
-  async function handleTaskDelete(taskID) {
-    await window.planner.deleteTask(taskID)
-    setTasks((prevTasks) => prevTasks.filter((task) => task.taskID !== taskID))
-  }
-
   // Event Handlers
   async function handleEventCreate(event) {
-    event.eventDate = date.format("YYYY-MM-DD")
     const newEvent = await window.planner.createEvent(event)
-    setEvents((prevEvents) => [...prevEvents, newEvent])
+    if (newEvent.type === "Event") {
+      setEvents((prevEvents) => [...prevEvents, newEvent])
+      await loadEvents()
+    } else {
+      setTasks((prevTasks) => [...prevTasks, newEvent])
+      await loadTasks()
+    }
   }
 
   async function handleEventUpdate(updatedEvent) {
     const result = await window.planner.updateEvent(updatedEvent.eventID, updatedEvent)
-    setEvents((prevEvents) =>
-      prevEvents.map((event) => (event.eventID === result.eventID ? result : event))
-    )
+    if (result.type === "Event") {
+      setEvents((prevEvents) =>
+        prevEvents.map((event) => (event.eventID === result.eventID ? result : event))
+      )
+      await loadEvents()
+    } else {
+      setEvents((prevTasks) =>
+        prevTasks.map((task) => (task.eventID === result.eventID ? result : task))
+      )
+      await loadTasks()
+    }
   }
 
   async function handleEventDelete(eventID) {
     await window.planner.deleteEvent(eventID)
     setEvents((prevEvents) => prevEvents.filter((event) => event.eventID !== eventID))
+    setTasks((prevTasks) => prevTasks.filter((task) => task.eventID !== eventID))
+    await loadEvents()
+    await loadTasks()
   }
 
   async function handleNoteChange() {
     if (notes.noteID) {
-      if (notes.noteContent === "") {
+      if (notes.content === "") {
         await window.planner.deleteNote(notes.noteID)
         setNotes(null)
       } else {
-        await window.planner.updateNote(notes.noteID, { noteContent: notes.noteContent })
+        await window.planner.updateNote(notes.noteID, { content: notes.content })
       }
     } else {
-      const newNote = await window.planner.createNote({ noteContent: notes.noteContent, noteDate: date.format("YYYY-MM-DD") })
+      const newNote = await window.planner.createNote({ content: notes.content, date: date.format("YYYY-MM-DD") })
       setNotes(newNote)
     }
   }
+
+  console.log(tasks)
 
   return (
     <div className="container">
@@ -127,16 +127,16 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
               {/* <img src={assets.test} className="testing" /> */}
               <div className="ToDo-container">
                 <p>To Do</p>
-                <TaskList tasks={tasks} onItemExpand={onItemExpand} onTaskUpdate={handleTaskUpdate} className="-big"/>
-                <button className="add-task-btn" onClick={() => onItemExpand({ type: "task", obj: null })}>&#43;</button>
+                <TaskList tasks={tasks} onItemExpand={onItemExpand} onEventUpdate={handleEventUpdate} className="-big"/>
+                <button className="add-task-btn" onClick={() => onItemExpand({ type: "Task", obj: { startDateTime : dayjs(date).hour(23).minute(59) } })}>&#43;</button>
               </div>
             </div>
             <div className="Notes">
               <div className="Notes-container">
                 <p>Notes</p>
                 <div className="note-container">
-                  <textarea className="note-item" placeholder="Add Note" value={notes?.noteContent ?? ""} 
-                            onChange={(e) => setNotes({...notes, noteContent : e.target.value})} onBlur={handleNoteChange} />
+                  <textarea className="note-item" placeholder="Add Note" value={notes?.content ?? ""} 
+                            onChange={(e) => setNotes({...notes, content : e.target.value})} onBlur={handleNoteChange} />
                 </div>
                 <button className="expand-btn" onClick={() => onItemExpand({ type: "notes", obj: null })}>&gt;</button>
               </div>
@@ -146,18 +146,9 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
       </div>
       <div className="page">
         <WinButtonRow />
-        { currentItem.type === "task" && <TaskForm onTaskCreate={handleTaskCreate} 
-                                                   onTaskUpdate={handleTaskUpdate} 
-                                                   onTaskDelete={handleTaskDelete}
-                                                   onClose={() => onItemExpand({ type: null, obj: null })} 
-                                                   existingTask={currentItem.obj} />
-        }
-        { currentItem.type === "notes" && (
-          <div>
-            <p>{currentItem.type}</p>
-          </div>
-        ) }
-        { currentItem.type === "event" && <EventForm onEventCreate={handleEventCreate} 
+        { (currentItem.type === "Event" || currentItem.type === "Task") && 
+                                          <EventForm currentItem={currentItem.type}
+                                                     onEventCreate={handleEventCreate} 
                                                      onEventUpdate={handleEventUpdate} 
                                                      onEventDelete={handleEventDelete}
                                                      onClose={() => onItemExpand({ type: null, obj: null })} 

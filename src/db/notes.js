@@ -1,13 +1,13 @@
 const { getDb } = require("./database")
 
 function getNotesByDate(date) {
-    return getDb().prepare(`SELECT * FROM Notes WHERE noteDate = ?`).get(date)
+    return getDb().prepare(`SELECT * FROM Notes WHERE date = ?`).get(date)
 }
 
 function createNote(note) {
-    const { noteContent, noteDate } = note
-    const result = getDb().prepare(`INSERT INTO Notes (noteContent, noteDate) VALUES (?, ?)`)
-                          .run(noteContent, noteDate)
+    const { content, date } = note
+    const result = getDb().prepare(`INSERT INTO Notes (content, date) VALUES (?, ?)`)
+                          .run(content, date)
     return { noteID: result.lastInsertRowid, ...note }
 }
 
