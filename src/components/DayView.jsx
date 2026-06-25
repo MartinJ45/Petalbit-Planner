@@ -100,8 +100,6 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     }
   }
 
-  console.log(tasks)
-
   return (
     <div className="container">
       <div className="page">

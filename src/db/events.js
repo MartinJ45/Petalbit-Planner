@@ -56,10 +56,13 @@ function createEvent(event) {
 }
 
 function updateEvent(id, changes) {
-    const fields = Object.keys(changes).map(k => `${k} = ?`).join(", ")
-    const values = Object.values(changes)
+    const updatedChanges = { ...changes }
+    updatedChanges.updatedAt = dayjs().utc().toISOString()
+
+    const fields = Object.keys(updatedChanges).map(k => `${k} = ?`).join(", ")
+    const values = Object.values(updatedChanges)
     getDb().prepare(`UPDATE Events SET ${fields} WHERE eventID = ?`).run(...values, id)
-    return { eventID: id, ...changes }
+    return { eventID: id, ...updatedChanges }
 }
 
 function deleteEvent(id) {
