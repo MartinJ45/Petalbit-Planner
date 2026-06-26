@@ -7,7 +7,7 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 
 function getEventsByDate(date) {
-    const start = dayjs(date).utc().startOf("day")
+    const start = dayjs(date).startOf("day")
     const end = start.add(1, "day")
 
     return getDb().prepare(`SELECT * 
@@ -19,7 +19,7 @@ function getEventsByDate(date) {
 }
 
 function getTasksByDate(date) {
-    const start = dayjs(date).utc().startOf("day")
+    const start = dayjs(date).startOf("day")
     const end = start.add(1, "day")
 
     return getDb().prepare(`SELECT * 
@@ -31,7 +31,7 @@ function getTasksByDate(date) {
 }
 
 function getUpcomingEventNotifications(date) {
-    const start = dayjs(date).utc().startOf("day")
+    const start = dayjs(date).startOf("day")
     const end = start.add(1, "day")
 
     return getDb().prepare(`SELECT * 
@@ -39,7 +39,7 @@ function getUpcomingEventNotifications(date) {
                             WHERE startDateTime >= ? 
                             AND startDateTime < ?
                             AND reminderMinutes != 0
-                            ORDER BY startDateTime ASC`).all(dayjs(date).utc().toISOString(), end.toISOString())
+                            ORDER BY startDateTime ASC`).all(dayjs(date).toISOString(), end.toISOString())
 }
 
 function createEvent(event) {
@@ -57,7 +57,7 @@ function createEvent(event) {
 
 function updateEvent(id, changes) {
     const updatedChanges = { ...changes }
-    updatedChanges.updatedAt = dayjs().utc().toISOString()
+    updatedChanges.updatedAt = dayjs().toISOString()
 
     const fields = Object.keys(updatedChanges).map(k => `${k} = ?`).join(", ")
     const values = Object.values(updatedChanges)

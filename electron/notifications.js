@@ -11,7 +11,7 @@ dayjs.extend(timezone)
 function initNotifications() {
     cron.schedule('* * * * *', () => {
         const now = dayjs()
-        const upcomingNotifs = getUpcomingEventNotifications(now.utc().toISOString())
+        const upcomingNotifs = getUpcomingEventNotifications(now.toISOString())
 
         for (const event of upcomingNotifs) {
             const minutesLeft = dayjs(event.startDateTime).diff(now, "minute") + 1

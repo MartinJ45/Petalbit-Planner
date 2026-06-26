@@ -19,7 +19,7 @@ function createNote(note) {
 
 function updateNote(id, changes) {
     const updatedChanges = { ...changes }
-    updatedChanges.updatedAt = dayjs().utc().toISOString()
+    updatedChanges.updatedAt = dayjs().toISOString()
 
     const fields = Object.keys(updatedChanges).map(k => `${k} = ?`).join(", ")
     const values = Object.values(updatedChanges)

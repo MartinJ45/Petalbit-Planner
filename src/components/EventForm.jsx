@@ -3,9 +3,11 @@ import { IMaskInput } from "react-imask"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
 import timezone from "dayjs/plugin/timezone"
+import customParseFormat from "dayjs/plugin/customParseFormat"
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
+dayjs.extend(customParseFormat)
 
 export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventDelete, onClose, existingEvent }) {
   const calendarID = 1
@@ -18,7 +20,13 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
   const [date, setDate] = useState(dayjs(existingEvent.startDateTime).format("MM/DD/YYYY"))
   
   const [allDay, setAllDay] = useState(existingEvent.eventID ? existingEvent.allDay : 0)
+
+  const dayOfWeek = dayjs(existingEvent.startDateTime).format("dd").toUpperCase()
   const [recurrenceRule, setRecurrenceRule] = useState(existingEvent.eventID ? existingEvent.recurrenceRule : "")
+  const [recRuleDropdown, setRecRuleDropdown] = useState("NONE")
+  const [recRuleEndDate, setRecRuleEndDate] = useState("")
+  const [recRuleCustom, setRecRuleCustom] = useState([dayOfWeek])
+
   const [reminderMinutes, setReminderMinutes] = useState(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
   const [alarm, setAlarm] = useState(existingEvent.eventID ? existingEvent.alarm : 0)
   const [color, setColor] = useState(existingEvent.eventID ? existingEvent.color : "blue")
@@ -27,40 +35,90 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     setTitle(existingEvent.eventID ? existingEvent.title : "")
     setDescription(existingEvent.eventID ? existingEvent.description : "")
     setLocation(existingEvent.eventID ? existingEvent.location : "")
+
     setStartTime(dayjs(existingEvent.startDateTime).format("HH:mm"))
     setEndTime(existingEvent.eventID ? dayjs(existingEvent.endDateTime).format("HH:mm") : dayjs(existingEvent.startDateTime).add(30, "minute").format("HH:mm"))
     setDate(dayjs(existingEvent.startDateTime).format("MM/DD/YYYY"))
+
     setAllDay(existingEvent.eventID ? existingEvent.allDay : 0)
-    setRecurrenceRule(existingEvent.eventID ? existingEvent.recurrenceRule : "")
+
+    const rule = existingEvent.recurrenceRule || ""
+    setRecurrenceRule(rule)
+    if (rule.trim()) {
+      if (rule.includes("BYDAY")) {
+        setRecRuleDropdown("FREQ=WEEKLY;BYDAY")
+        setRecRuleCustom(rule.split("BYDAY=")[1].split(";")[0].split(","))
+      } else {
+        setRecRuleDropdown(rule.split(";")[0])
+      }
+      if (rule.includes("UNTIL")) {
+        setRecRuleEndDate(dayjs.utc(rule.split("UNTIL=")[1].split(";")[0], "YYYYMMDD[T]HHmmss[Z]").format("MM/DD/YYYY"))
+      }
+    } else {
+      setRecRuleDropdown("NONE")
+      setRecRuleCustom([dayOfWeek])
+    }
+
     setReminderMinutes(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
     setAlarm(existingEvent.eventID ? existingEvent.alarm : 0)
     setColor(existingEvent.eventID ? existingEvent.color : "blue")
   }, [existingEvent])
+
+  useEffect(() => {
+    if (existingEvent.eventID) return
+
+    if (recRuleDropdown === "FREQ=DAILY") {
+      setRecRuleEndDate(dayjs(existingEvent.startDateTime).add(1, "month").format("MM/DD/YYYY"))
+    } else if (recRuleDropdown === "FREQ=WEEKLY") {
+      setRecRuleEndDate(dayjs(existingEvent.startDateTime).add(3, "month").format("MM/DD/YYYY"))
+    } else if (recRuleDropdown === "FREQ=MONTHLY") {
+      setRecRuleEndDate(dayjs(existingEvent.startDateTime).add(1, "year").format("MM/DD/YYYY"))
+    } else if (recRuleDropdown === "FREQ=WEEKLY;BYDAY") {
+      setRecRuleEndDate(dayjs(existingEvent.startDateTime).add(3, "month").format("MM/DD/YYYY"))
+    } else {
+      setRecRuleEndDate("")
+    }
+  }, [recRuleDropdown])
 
   const isEdit = !!existingEvent.eventID
 
   function handleSubmit(opp) {
     const finalTitle = title.trim() || "(No title)"
 
-    const start = dayjs(date).hour(startTime.split(":")[0]).minute(startTime.split(":")[1]).second(0).millisecond(0).utc().toISOString()
+    const start = dayjs(date).hour(startTime.split(":")[0]).minute(startTime.split(":")[1]).second(0).millisecond(0).toISOString()
     let end
     if (currentItem === "Event"){
-      end = dayjs(date).hour(endTime.split(":")[0]).minute(endTime.split(":")[1]).second(0).millisecond(0).utc().toISOString()
+      end = dayjs(date).hour(endTime.split(":")[0]).minute(endTime.split(":")[1]).second(0).millisecond(0).toISOString()
     } else {
       end = start
     }
 
     if (start > end) return
 
+    let recRule
+    if (recRuleDropdown === "NONE") {
+      recRule = ""
+    } else if (recRuleDropdown === "FREQ=WEEKLY;BYDAY") {
+      console.log(recRuleCustom)
+      recRule = recRuleDropdown + `=${recRuleCustom.map((day) => day).join(",")}`
+    } else {
+      recRule = recRuleDropdown
+    }
+    
+    if (recRuleEndDate.trim()) {
+      recRule = recRule + `;UNTIL=${dayjs(recRuleEndDate).format("YYYYMMDD[T]HHmmss[Z]")}`
+    }
+
     if (opp === "create") {
       onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
-                     endDateTime : end, allDay, recurrenceRule, reminderMinutes, alarm, color})
+                     endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, alarm, color})
       setTitle("")
       setDescription("")
       setLocation("")
     } else if (opp === "update") {
       onEventUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
-                    startDateTime : start, endDateTime : end, allDay, recurrenceRule, reminderMinutes, alarm, color})
+                    startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
+                    alarm, color})
       onClose()
     } else if (opp === "delete") {
       onEventDelete(existingEvent.eventID)
@@ -91,6 +149,52 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
                               MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
                       value={endTime} onAccept={(value) => setEndTime(value)} />
         }
+        <div>
+          <input type="checkbox" checked={allDay} onChange={() => setAllDay(allDay === 1 ? 0 : 1)}/>
+        </div>
+
+        <select value={recRuleDropdown} onChange={(e) => setRecRuleDropdown(e.target.value)}>
+          <option value="NONE">None</option>
+          <option value="FREQ=DAILY">Daily</option>
+          <option value="FREQ=WEEKLY">Weekly</option>
+          <option value="FREQ=MONTHLY">Monthly</option>
+          <option value="FREQ=ANNUALLY">Annually</option>
+          <option value="FREQ=WEEKLY;BYDAY">Custom</option>
+        </select>
+        { recRuleDropdown !== "NONE" &&
+          <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
+                    blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
+                             DD : {mask : IMask.MaskedRange, from : 1, to : 31},
+                             YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
+                    value={recRuleEndDate} onAccept={(value) => setRecRuleEndDate(value)} />
+        }
+        { recRuleDropdown === "FREQ=WEEKLY;BYDAY" &&
+          <div>
+            <input type="checkbox" checked={recRuleCustom.includes("SU")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("SU") ? 
+                                                   prev.filter((day) => day !== "SU") : [...prev, "SU"])}/>
+            <input type="checkbox" checked={recRuleCustom.includes("MO")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("MO") ? 
+                                                   prev.filter((day) => day !== "MO") : [...prev, "MO"])}/>
+            <input type="checkbox" checked={recRuleCustom.includes("TU")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("TU") ? 
+                                                   prev.filter((day) => day !== "TU") : [...prev, "TU"])}/>
+            <input type="checkbox" checked={recRuleCustom.includes("WE")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("WE") ? 
+                                                   prev.filter((day) => day !== "WE") : [...prev, "WE"])}/>
+            <input type="checkbox" checked={recRuleCustom.includes("TH")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("TH") ? 
+                                                   prev.filter((day) => day !== "TH") : [...prev, "TH"])}/>
+            <input type="checkbox" checked={recRuleCustom.includes("FR")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("FR") ? 
+                                                   prev.filter((day) => day !== "FR") : [...prev, "FR"])}/>
+            <input type="checkbox" checked={recRuleCustom.includes("SA")} 
+                  onChange={() => setRecRuleCustom(prev => prev.includes("SA") ? 
+                                                   prev.filter((day) => day !== "SA") : [...prev, "SA"])}/>
+          </div>
+        }
+
+        <input className="title-input" type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
 
         <div className="notif-btn-row">
           <button className="win-btn" onClick={() => setReminderMinutes(10)}>10</button>
@@ -110,7 +214,6 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
           <button className="win-btn" onClick={() => setColor("")}>C</button>
         </div>
 
-        <input className="title-input" type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
         <textarea placeholder="Add Description" value={description} onChange={(e) => setDescription(e.target.value)} />
         
         <button className="edit-task-btn" onClick={() => isEdit ? handleSubmit("update") : handleSubmit("create")}>
