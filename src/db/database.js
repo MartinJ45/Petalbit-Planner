@@ -21,43 +21,52 @@ function initDb() {
         );
 
         CREATE TABLE IF NOT EXISTS Events (
-            eventID             INTEGER PRIMARY KEY AUTOINCREMENT,
-            calendarID          INTEGER NOT NULL,
-            type                TEXT,
-            isComplete          INTEGER DEFAULT 0,
-            title               TEXT,
-            description         TEXT,
-            location            TEXT,
-            startDateTime       TEXT NOT NULL,
-            endDateTime         TEXT,
-            allDay              INTEGER DEFAULT 0,
-            recurrenceRule      TEXT,
-            reminderMinutes     INTEGER DEFAULT 0,
-            alarm               INTEGER DEFAULT 0,
-            color               TEXT DEFAULT "blue",
-            createdAt           TEXT DEFAULT CURRENT_TIMESTAMP,
-            updatedAt           TEXT DEFAULT CURRENT_TIMESTAMP,
+            eventID                 INTEGER PRIMARY KEY AUTOINCREMENT,
+            parentEventID           INTEGER,
+            calendarID              INTEGER NOT NULL,
+            type                    TEXT,   -- 'Event' | 'Task'
+            isComplete              INTEGER DEFAULT 0,
+            title                   TEXT,
+            description             TEXT,
+            location                TEXT,
+            startDateTime           TEXT NOT NULL,
+            endDateTime             TEXT,
+            allDay                  INTEGER DEFAULT 0,
+            recurrenceRule          TEXT,
+            originalStartDateTime   TEXT,
+            reminderMinutes         INTEGER DEFAULT 0,
+            alarm                   INTEGER DEFAULT 0,
+            color                   TEXT DEFAULT "blue",
+            createdAt               TEXT DEFAULT CURRENT_TIMESTAMP,
+            updatedAt               TEXT DEFAULT CURRENT_TIMESTAMP,
 
-            FOREIGN KEY (calendarID)
-                REFERENCES Calendars(calendarID)
+            FOREIGN KEY (calendarID)    REFERENCES Calendars(calendarID),
+            FOREIGN KEY (parentEventID) REFERENCES Events(eventID)
+        );
+
+        CREATE TABLE IF NOT EXISTS EventExceptions (
+            id                      INTEGER PRIMARY KEY AUTOINCREMENT,
+            eventID                 INTEGER NOT NULL,
+
+            FOREIGN KEY (eventID) REFERENCES Events(eventID)
         );
 
         CREATE TABLE IF NOT EXISTS Notes (
-            noteID              INTEGER PRIMARY KEY AUTOINCREMENT,
-            content             TEXT,
-            date                TEXT,
-            createdAt           TEXT DEFAULT CURRENT_TIMESTAMP,
-            updatedAt           TEXT DEFAULT CURRENT_TIMESTAMP
+            noteID      INTEGER PRIMARY KEY AUTOINCREMENT,
+            content     TEXT,
+            date        TEXT,
+            createdAt   TEXT DEFAULT CURRENT_TIMESTAMP,
+            updatedAt   TEXT DEFAULT CURRENT_TIMESTAMP
         );
 
         CREATE TABLE IF NOT EXISTS EventSync (
-            syncID              INTEGER PRIMARY KEY AUTOINCREMENT,
-            eventID             INTEGER NOT NULL,
-            provider            TEXT,
-            remoteEventID       TEXT,
-            iCalUID             TEXT,
-            etag                TEXT,
-            lastSyncedAt        TEXT,
+            syncID          INTEGER PRIMARY KEY AUTOINCREMENT,
+            eventID         INTEGER NOT NULL,
+            provider        TEXT,
+            remoteEventID   TEXT,
+            iCalUID         TEXT,
+            etag            TEXT,
+            lastSyncedAt    TEXT,
             FOREIGN KEY (eventID)
                 REFERENCES Events(eventID)
         );

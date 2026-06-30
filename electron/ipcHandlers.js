@@ -1,10 +1,12 @@
 const { ipcMain } = require("electron")
-const { getEventsByDate, getTasksByDate, createEvent, updateEvent, deleteEvent } = require("../src/db/events")
+const { getEventsByDate, getTasksByDate, getRecurringEvents, 
+        createEvent, updateEvent, deleteEvent } = require("../src/db/events")
 const { getNotesByDate, createNote, updateNote, deleteNote } = require("../src/db/notes")
 const { createCalendar, updateCalendar, deleteCalendar } = require("../src/db/calendars")
 
 ipcMain.handle("events:getByDate", (_, date) => getEventsByDate(date))
 ipcMain.handle("events:getTasksByDate", (_, date) => getTasksByDate(date))
+ipcMain.handle("events:getRecurringEvents", (_, date, type) => getRecurringEvents(date, type))
 ipcMain.handle("events:create", (_, event) => createEvent(event))
 ipcMain.handle("events:update", (_, id, changes) => updateEvent(id, changes))
 ipcMain.handle("events:delete", (_, id) => deleteEvent(id))

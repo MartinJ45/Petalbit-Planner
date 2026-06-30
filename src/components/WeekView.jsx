@@ -47,7 +47,9 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     async function loadWeekTasks() {
       const tasksByDate = {}
       for (const day of days) {
-        tasksByDate[day.format("YYYY-MM-DD")] = await window.planner.getTasksByDate(day.format("YYYY-MM-DD"))
+        const todayTasks = await window.planner.getTasksByDate(day.format("YYYY-MM-DD"))
+        const recurringTasks = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Task")
+        tasksByDate[day.format("YYYY-MM-DD")] = [...todayTasks, ...recurringTasks]
       }
       setWeekTasks(tasksByDate)
     }
@@ -58,7 +60,9 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     async function loadWeekEvents() {
       const eventsByDate = {}
       for (const day of days) {
-        eventsByDate[day.format("YYYY-MM-DD")] = await window.planner.getEventsByDate(day.format("YYYY-MM-DD"))
+        const todayEvents = await window.planner.getEventsByDate(day.format("YYYY-MM-DD"))
+        const recurringEvents = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Event")
+        eventsByDate[day.format("YYYY-MM-DD")] = [...todayEvents, ...recurringEvents]
       }
       setWeekEvents(eventsByDate)
     }

@@ -29,12 +29,26 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   }, [])
 
   async function loadEvents() {
-    const result = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
+    const todayEvents = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
+    const recurringEvents = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Event")
+    let result
+    if (recurringEvents) {
+      result = [...todayEvents, ...recurringEvents]
+    } else {
+      result = todayEvents
+    }
     setEvents(result)
   }
 
   async function loadTasks() {
-    const result = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
+    const todayTasks = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
+    const recurringTasks = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Task")
+    let result
+    if (recurringTasks) {
+      result = [...todayTasks, ...recurringTasks]
+    } else {
+      result = todayTasks
+    }
     setTasks(result)
   }
 

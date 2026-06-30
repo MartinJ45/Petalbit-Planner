@@ -99,14 +99,14 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     if (recRuleDropdown === "NONE") {
       recRule = ""
     } else if (recRuleDropdown === "FREQ=WEEKLY;BYDAY") {
-      console.log(recRuleCustom)
-      recRule = recRuleDropdown + `=${recRuleCustom.map((day) => day).join(",")}`
+      const daysOf = recRuleCustom.map((day) => day).join(",")
+      recRule = recRuleDropdown + `=${daysOf}`
     } else {
       recRule = recRuleDropdown
     }
     
     if (recRuleEndDate.trim()) {
-      recRule = recRule + `;UNTIL=${dayjs(recRuleEndDate).format("YYYYMMDD[T]HHmmss[Z]")}`
+      recRule = recRule + `;UNTIL=${dayjs(recRuleEndDate).utc().format("YYYYMMDD[T]HHmmss[Z]")}`
     }
 
     if (opp === "create") {
@@ -158,7 +158,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
           <option value="FREQ=DAILY">Daily</option>
           <option value="FREQ=WEEKLY">Weekly</option>
           <option value="FREQ=MONTHLY">Monthly</option>
-          <option value="FREQ=ANNUALLY">Annually</option>
+          <option value="FREQ=YEARLY">Yearly</option>
           <option value="FREQ=WEEKLY;BYDAY">Custom</option>
         </select>
         { recRuleDropdown !== "NONE" &&
