@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from "react"
 import { IMaskInput } from "react-imask"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
@@ -9,7 +9,7 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
-export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventDelete, onClose, existingEvent }) {
+export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventDelete, onEventException, onClose, existingEvent }) {
   const calendarID = 1
   const [title, setTitle] = useState(existingEvent.eventID ? existingEvent.title : "")
   const [description, setDescription] = useState(existingEvent.eventID ? existingEvent.description : "")
@@ -111,17 +111,60 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
     if (opp === "create") {
       onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
-                     endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, alarm, color})
+                     endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", reminderMinutes, 
+                     alarm, color})
       setTitle("")
       setDescription("")
       setLocation("")
     } else if (opp === "update") {
-      onEventUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
-                    startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
-                    alarm, color})
+      // When updating the recrule of a series from a child
+      if (!!existingEvent.recurrenceRule && existingEvent.recurrenceRule !== recRule) {
+        // Update the original parent
+
+        // Remove parent end date if there is one
+        let newRule = existingEvent.recurrenceRule
+        if (newRule.includes("UNTIL")) {
+          const ruleEndSplit = newRule.split(";UNTIL=")
+          // There is more after the UNTIL
+          if (ruleEndSplit[1].includes(";")) {
+            newRule = ruleEndSplit[0] + ";" + ruleEndSplit[1].split(";")[1]
+          } else {
+            newRule = ruleEndSplit[0]
+          }
+        }
+
+        newRule = newRule + `;UNTIL=${dayjs(existingEvent.startDateTime).startOf("day").subtract(1, "day").utc().format("YYYYMMDD[T]HHmmss[Z]")}`
+
+        onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule})
+        
+        // Create a new parent
+        onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
+                       endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", reminderMinutes, 
+                       alarm, color})
+      } else
+      // When updating the event series
+      if (!!existingEvent.recurrenceRule && !existingEvent.parentEventID) {
+        onEventCreate({parentEventID : existingEvent.eventID, calendarID, type : currentItem, title : finalTitle, 
+                       description, location, startDateTime : start, endDateTime : end, allDay, recurrenceRule : "",
+                       originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString(), reminderMinutes, alarm, color})
+      } else {
+        onEventUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
+                       startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
+                       alarm, color})
+      }
       onClose()
     } else if (opp === "delete") {
-      onEventDelete(existingEvent.eventID)
+      // When deleting an event in the series
+      if (!!existingEvent.recurrenceRule && !existingEvent.parentEventID) {
+        onEventException({ eventID : existingEvent.eventID, originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString() })
+      } else 
+      // When deleting an updated event from the series
+      if (!!existingEvent.parentEventID) {
+        onEventException({ eventID : existingEvent.parentEventID, originalStartDateTime : dayjs(existingEvent.originalStartDateTime).toISOString() })
+        onEventDelete(existingEvent.eventID)
+      } else {
+        onEventDelete(existingEvent.eventID)
+      }
       onClose()
     }
   }

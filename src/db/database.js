@@ -47,6 +47,7 @@ function initDb() {
         CREATE TABLE IF NOT EXISTS EventExceptions (
             id                      INTEGER PRIMARY KEY AUTOINCREMENT,
             eventID                 INTEGER NOT NULL,
+            originalStartDateTime   TEXT NOT NULL,
 
             FOREIGN KEY (eventID) REFERENCES Events(eventID)
         );

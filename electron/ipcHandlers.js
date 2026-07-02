@@ -1,6 +1,7 @@
 const { ipcMain } = require("electron")
 const { getEventsByDate, getTasksByDate, getRecurringEvents, 
         createEvent, updateEvent, deleteEvent } = require("../src/db/events")
+const { createEventException, deleteEventException } = require("../src/db/eventExceptions")
 const { getNotesByDate, createNote, updateNote, deleteNote } = require("../src/db/notes")
 const { createCalendar, updateCalendar, deleteCalendar } = require("../src/db/calendars")
 
@@ -10,6 +11,9 @@ ipcMain.handle("events:getRecurringEvents", (_, date, type) => getRecurringEvent
 ipcMain.handle("events:create", (_, event) => createEvent(event))
 ipcMain.handle("events:update", (_, id, changes) => updateEvent(id, changes))
 ipcMain.handle("events:delete", (_, id) => deleteEvent(id))
+
+ipcMain.handle("eventExceptions:create", (_, id) => createEventException(id))
+ipcMain.handle("eventExceptions:delete", (_, id) => deleteEventException(id))
 
 ipcMain.handle("notes:getByDate", (_, date) => getNotesByDate(date))
 ipcMain.handle("notes:create", (_, note) => createNotes(note))

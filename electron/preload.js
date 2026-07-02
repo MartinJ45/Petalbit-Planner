@@ -8,6 +8,9 @@ contextBridge.exposeInMainWorld("planner", {
     updateEvent: (id, changes) => ipcRenderer.invoke("events:update", id, changes),
     deleteEvent: (id) => ipcRenderer.invoke("events:delete", id),
 
+    createEventException: (id) => ipcRenderer.invoke("eventExceptions:create", id),
+    deleteEventException: (id) => ipcRenderer.invoke("eventExceptions:delete", id),
+
     getNotesByDate: (date) => ipcRenderer.invoke("notes:getByDate", date),
     createNote: (note) => ipcRenderer.invoke("notes:create", note),
     updateNote: (id, changes) => ipcRenderer.invoke("notes:update", id, changes),

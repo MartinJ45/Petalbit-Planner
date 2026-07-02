@@ -29,7 +29,8 @@ export default function DayColumn({ date, events, onViewChange, onDateChange, on
         {Object.entries(timeBlocks).map(([block, events]) => (
           <div key={block} className="time-block" style={events.length > 0 ? {backgroundColor: events[0].color,} : {}} 
                onClick={() => onItemExpand && 
-                              onItemExpand({ type: "Event", obj: events.length > 0 ? events[0] : 
+                              onItemExpand({ type: "Event", obj: events.length > 0 ? 
+                                { ...events[0], startDateTime : dayjs(date).hour(dayjs(events[0].startDateTime).hour()).minute(dayjs(events[0].startDateTime).minute())} : 
                                 {startDateTime : dayjs(date).hour(Math.floor(block / 2)).minute((block % 2) * 30) }})}>
             {block % 2 === 0 ? `${Math.floor(block / 2) }:00` : ""}
             {events.length > 0 && events[0].title && events[0].isFirst && (

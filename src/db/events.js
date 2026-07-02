@@ -46,6 +46,22 @@ function getRecurringEvents(date, type) {
 	
 	const relevantEvents = recurEvents.filter((event) => 
 		{
+			const startTime = dayjs(event.startDateTime).set("year", dayjs(date).year())
+																									.set("month", dayjs(date).month())
+																									.set("date", dayjs(date).date()).toISOString()
+			const updateOverride = getDb().prepare(`SELECT *
+																							FROM Events
+																							WHERE parentEventID = ?
+																							AND originalStartDateTime = ?`).all(event.eventID, startTime)
+			const deleteOverride = getDb().prepare(`SELECT *
+																							FROM EventExceptions
+																							WHERE eventID = ?
+																							AND originalStartDateTime = ?`).all(event.eventID, startTime)											
+																		
+			if (updateOverride.length > 0 || deleteOverride.length > 0) {
+				return false
+			}
+
 			if (event.recurrenceRule.includes("UNTIL")) {
 				const recurEndDate = dayjs.utc(event.recurrenceRule.split("UNTIL=")[1].split(";")[0], "YYYYMMDD[T]HHmmss[Z]")
 				if (recurEndDate < start) return false
@@ -82,15 +98,15 @@ function getUpcomingEventNotifications(date) {
 }
 
 function createEvent(event) {
-	const { calendarID, type, title, description, location, startDateTime, endDateTime, allDay, 
-					recurrenceRule, reminderMinutes, alarm, color } = event
-	const result = getDb().prepare(`INSERT INTO Events (calendarID, type, title, description, 
+	const { parentEventID, calendarID, type, title, description, location, startDateTime, endDateTime, allDay, 
+					recurrenceRule, originalStartDateTime, reminderMinutes, alarm, color } = event
+	const result = getDb().prepare(`INSERT INTO Events (parentEventID, calendarID, type, title, description, 
 																											location, startDateTime, endDateTime, 
-																											allDay, recurrenceRule, reminderMinutes, 
-																											alarm, color) 
-																	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-									.run(calendarID, type, title, description, location, startDateTime, endDateTime, allDay, 
-											recurrenceRule, reminderMinutes, alarm, color)
+																											allDay, recurrenceRule, originalStartDateTime, 
+																											reminderMinutes, alarm, color) 
+																	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+									.run(parentEventID ?? null, calendarID, type, title, description, location, startDateTime, 
+											endDateTime, allDay, recurrenceRule, originalStartDateTime, reminderMinutes, alarm, color)
 	return { eventID: result.lastInsertRowid, ...event }
 }
 

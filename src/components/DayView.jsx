@@ -100,6 +100,12 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     await loadTasks()
   }
 
+  async function handleEventException(exception) {
+    await window.planner.createEventException(exception)
+    await loadEvents()
+    await loadTasks()
+  }
+
   async function handleNoteChange() {
     if (notes.noteID) {
       if (notes.content === "") {
@@ -163,6 +169,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
                                                      onEventCreate={handleEventCreate} 
                                                      onEventUpdate={handleEventUpdate} 
                                                      onEventDelete={handleEventDelete}
+                                                     onEventException={handleEventException}
                                                      onClose={() => onItemExpand({ type: null, obj: null })} 
                                                      existingEvent={currentItem.obj} />
         }
