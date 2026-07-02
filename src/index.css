@@ -247,6 +247,33 @@ button {
     padding: 2vh;
 }
 
+.recur-popup-cancel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.recur-popup {
+    position: absolute;
+    top: 25%;
+    left: 25%;
+    padding: 2vh;
+    background-color: yellowgreen;
+}
+
+.recur-popup-row {
+    display: flex;
+    gap: 1vw;
+    padding-top: 1vh;
+}
+
+.recur-popup-btn {
+    width: 6vw;
+}
+
 .title-input {
     height: 6vh;
     margin-top: 0vh;

@@ -8,6 +8,12 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
+function getEventByID(eventID) {
+	return getDb().prepare(`SELECT *
+													FROM Events
+													WHERE eventID = ?`).all(eventID)
+}
+
 function getEventsByDate(date) {
 	const start = dayjs(date).startOf("day")
 	const end = start.add(1, "day")
@@ -125,5 +131,5 @@ function deleteEvent(id) {
 	return { eventID: id }
 }
 
-module.exports = { getEventsByDate, getTasksByDate, getRecurringEvents, getUpcomingEventNotifications, 
+module.exports = { getEventByID, getEventsByDate, getTasksByDate, getRecurringEvents, getUpcomingEventNotifications, 
                    createEvent, updateEvent, deleteEvent }

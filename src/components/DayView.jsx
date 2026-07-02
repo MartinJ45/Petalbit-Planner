@@ -92,6 +92,17 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     }
   }
 
+  async function handleSeriesUpdate(updatedEvent) {
+    const parent = await window.planner.getEventByID(updatedEvent.eventID)
+    const newStartTime = dayjs(parent.startDateTime).hour(dayjs(updatedEvent.startDateTime).hour()).minute(dayjs(updatedEvent.startDateTime).minute()).second(0).millisecond(0).toISOString()
+    const newEndTime = dayjs(parent.endDateTime).hour(dayjs(updatedEvent.endDateTime).hour()).minute(dayjs(updatedEvent.endDateTime).minute()).second(0).millisecond(0).toISOString()
+
+    updatedEvent.startDateTime = newStartTime
+    updatedEvent.endDateTime = newEndTime
+
+    await handleEventUpdate(updatedEvent)
+  }
+
   async function handleEventDelete(eventID) {
     await window.planner.deleteEvent(eventID)
     setEvents((prevEvents) => prevEvents.filter((event) => event.eventID !== eventID))
@@ -167,7 +178,8 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
         { (currentItem.type === "Event" || currentItem.type === "Task") && 
                                           <EventForm currentItem={currentItem.type}
                                                      onEventCreate={handleEventCreate} 
-                                                     onEventUpdate={handleEventUpdate} 
+                                                     onEventUpdate={handleEventUpdate}
+                                                     onEventSeriesUpdate={handleSeriesUpdate} 
                                                      onEventDelete={handleEventDelete}
                                                      onEventException={handleEventException}
                                                      onClose={() => onItemExpand({ type: null, obj: null })} 

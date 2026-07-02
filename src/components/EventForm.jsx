@@ -9,7 +9,7 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
-export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventDelete, onEventException, onClose, existingEvent }) {
+export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventSeriesUpdate, onEventDelete, onEventException, onClose, existingEvent }) {
   const calendarID = 1
   const [title, setTitle] = useState(existingEvent.eventID ? existingEvent.title : "")
   const [description, setDescription] = useState(existingEvent.eventID ? existingEvent.description : "")
@@ -30,6 +30,9 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
   const [reminderMinutes, setReminderMinutes] = useState(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
   const [alarm, setAlarm] = useState(existingEvent.eventID ? existingEvent.alarm : 0)
   const [color, setColor] = useState(existingEvent.eventID ? existingEvent.color : "blue")
+
+  const [showRecurPopup, setShowRecurPopup] = useState("") // Update or Delete
+  const [updateSeriesRule, setUpdateSeriesRule] = useState("This") // This, Following, or All
 
   useEffect(() => {
     setTitle(existingEvent.eventID ? existingEvent.title : "")
@@ -82,19 +85,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
   const isEdit = !!existingEvent.eventID
 
-  function handleSubmit(opp) {
-    const finalTitle = title.trim() || "(No title)"
-
-    const start = dayjs(date).hour(startTime.split(":")[0]).minute(startTime.split(":")[1]).second(0).millisecond(0).toISOString()
-    let end
-    if (currentItem === "Event"){
-      end = dayjs(date).hour(endTime.split(":")[0]).minute(endTime.split(":")[1]).second(0).millisecond(0).toISOString()
-    } else {
-      end = start
-    }
-
-    if (start > end) return
-
+  function generateRecurrenceRule() {
     let recRule
     if (recRuleDropdown === "NONE") {
       recRule = ""
@@ -108,6 +99,49 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     if (recRuleEndDate.trim()) {
       recRule = recRule + `;UNTIL=${dayjs(recRuleEndDate).utc().format("YYYYMMDD[T]HHmmss[Z]")}`
     }
+    setRecurrenceRule(recRule)
+    return recRule
+  }
+
+  function addNewParent(finalTitle, start, end, recRule) {
+    // Remove parent end date if there is one
+    let newRule = existingEvent.recurrenceRule
+    if (newRule.includes("UNTIL")) {
+      const ruleEndSplit = newRule.split(";UNTIL=")
+      // There is more after the UNTIL
+      if (ruleEndSplit[1].includes(";")) {
+        newRule = ruleEndSplit[0] + ";" + ruleEndSplit[1].split(";")[1]
+      } else {
+        newRule = ruleEndSplit[0]
+      }
+    }
+
+    newRule = newRule + `;UNTIL=${dayjs(existingEvent.startDateTime).startOf("day").subtract(1, "day").utc().format("YYYYMMDD[T]HHmmss[Z]")}`
+
+    onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule})
+    
+    // Create a new parent
+    onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
+                    endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", reminderMinutes, 
+                    alarm, color})
+  }
+
+  function handleSubmit(opp) {
+    setShowRecurPopup("")
+
+    const finalTitle = title.trim() || "(No title)"
+
+    const start = dayjs(date).hour(startTime.split(":")[0]).minute(startTime.split(":")[1]).second(0).millisecond(0).toISOString()
+    let end
+    if (currentItem === "Event"){
+      end = dayjs(date).hour(endTime.split(":")[0]).minute(endTime.split(":")[1]).second(0).millisecond(0).toISOString()
+    } else {
+      end = start
+    }
+
+    if (start > end) return
+
+    const recRule = generateRecurrenceRule()
 
     if (opp === "create") {
       onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
@@ -118,35 +152,22 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
       setLocation("")
     } else if (opp === "update") {
       // When updating the recrule of a series from a child
-      if (!!existingEvent.recurrenceRule && existingEvent.recurrenceRule !== recRule) {
-        // Update the original parent
-
-        // Remove parent end date if there is one
-        let newRule = existingEvent.recurrenceRule
-        if (newRule.includes("UNTIL")) {
-          const ruleEndSplit = newRule.split(";UNTIL=")
-          // There is more after the UNTIL
-          if (ruleEndSplit[1].includes(";")) {
-            newRule = ruleEndSplit[0] + ";" + ruleEndSplit[1].split(";")[1]
-          } else {
-            newRule = ruleEndSplit[0]
-          }
-        }
-
-        newRule = newRule + `;UNTIL=${dayjs(existingEvent.startDateTime).startOf("day").subtract(1, "day").utc().format("YYYYMMDD[T]HHmmss[Z]")}`
-
-        onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule})
-        
-        // Create a new parent
-        onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
-                       endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", reminderMinutes, 
-                       alarm, color})
-      } else
+      // if (!!existingEvent.recurrenceRule && existingEvent.recurrenceRule !== recRule) {
+      //   addNewParent(finalTitle, start, end, recRule)
+      // } else
       // When updating the event series
       if (!!existingEvent.recurrenceRule && !existingEvent.parentEventID) {
-        onEventCreate({parentEventID : existingEvent.eventID, calendarID, type : currentItem, title : finalTitle, 
-                       description, location, startDateTime : start, endDateTime : end, allDay, recurrenceRule : "",
-                       originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString(), reminderMinutes, alarm, color})
+        if (updateSeriesRule === "This") {
+          onEventCreate({parentEventID : existingEvent.eventID, calendarID, type : currentItem, title : finalTitle, 
+                         description, location, startDateTime : start, endDateTime : end, allDay, recurrenceRule : "",
+                         originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString(), reminderMinutes, alarm, color})
+        } else if (updateSeriesRule === "Following") {
+          addNewParent(finalTitle, start, end, recurrenceRule)
+        } else if (updateSeriesRule === "All") {
+          onEventSeriesUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
+                               startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
+                               alarm, color})
+        }
       } else {
         onEventUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
                        startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
@@ -259,10 +280,38 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
         <textarea placeholder="Add Description" value={description} onChange={(e) => setDescription(e.target.value)} />
         
-        <button className="edit-task-btn" onClick={() => isEdit ? handleSubmit("update") : handleSubmit("create")}>
+        <button className="edit-task-btn" onClick={() => {generateRecurrenceRule(); isEdit ? (!!existingEvent.recurrenceRule && !existingEvent.parentEventID && dayjs(existingEvent.startDateTime).format("MM/DD/YYYY") === date ? setShowRecurPopup("Update") : handleSubmit("update")) : handleSubmit("create")}}>
           { isEdit ? "Update" : "Create" } {currentItem}
         </button>
         { isEdit && <button className="edit-task-btn" onClick={() => handleSubmit("delete")}>Delete {currentItem}</button> }
+      
+        { showRecurPopup !== "" && (
+          <div className="recur-popup-cancel" onClick={() => setShowRecurPopup("")}>
+            <div className="recur-popup" onClick={(e) => e.stopPropagation()}> 
+              <p>Update Recurring Event</p>
+
+              { existingEvent.recurrenceRule === recurrenceRule && (
+                <div className="recur-popup-row">
+                  <input type="radio" onChange={() => setUpdateSeriesRule("This")} checked={updateSeriesRule === "This"}/>
+                  <p>This event</p>
+                </div>
+              )}
+              <div className="recur-popup-row">
+                <input type="radio" onChange={() => setUpdateSeriesRule("Following")} checked={updateSeriesRule === "Following"}/>
+                <p>This and following events</p>
+              </div>
+              <div className="recur-popup-row">
+                <input type="radio" onChange={() => setUpdateSeriesRule("All")} checked={updateSeriesRule === "All"}/>
+                <p>All events</p>
+              </div>
+              <div className="recur-popup-row">
+                <button className="recur-popup-btn" onClick={() => setShowRecurPopup("")}>Cancel</button>
+                <button className="recur-popup-btn" onClick={() => handleSubmit("update")}>Ok</button>
+              </div>
+
+            </div>
+          </div>
+        ) }
       </div>
     </div>
   )
