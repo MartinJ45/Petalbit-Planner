@@ -127,6 +127,8 @@ function updateEvent(id, changes) {
 }
 
 function deleteEvent(id) {
+	getDb().prepare(`DELETE FROM EventExceptions WHERE eventID = ?`).run(id)
+	getDb().prepare(`DELETE FROM Events WHERE parentEventID = ?`).run(id)
 	getDb().prepare(`DELETE FROM Events WHERE eventID = ?`).run(id)
 	return { eventID: id }
 }
