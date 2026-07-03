@@ -8,6 +8,18 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
+function isTaskComplete(task, date) {
+  const startTime = dayjs(task.startDateTime).set("year", dayjs(date).year())
+                                             .set("month", dayjs(date).month())
+                                             .set("date", dayjs(date).date()).toISOString()
+  const result = getDb().prepare(`SELECT * 
+                                  FROM TaskCompletions 
+                                  WHERE eventID = ?
+                                  AND completedDateTime = ?`).all(task.eventID, startTime)
+  
+	return result.length > 0 ? 1 : 0
+}
+
 function getEventByID(eventID) {
 	return getDb().prepare(`SELECT *
 													FROM Events
@@ -86,6 +98,13 @@ function getRecurringEvents(date, type) {
 			}
 
 			return true
+		}).map(event => {
+			if (type === "Task") {
+				const isComplete = isTaskComplete(event, date)
+				return { ...event, isComplete : isComplete }
+			} else {
+				return event
+			}
 		})
 	
 		return relevantEvents
@@ -127,6 +146,7 @@ function updateEvent(id, changes) {
 }
 
 function deleteEvent(id) {
+	getDb().prepare(`DELETE FROM TaskCompletions WHERE eventID = ?`).run(id)
 	getDb().prepare(`DELETE FROM EventExceptions WHERE eventID = ?`).run(id)
 	getDb().prepare(`DELETE FROM Events WHERE parentEventID = ?`).run(id)
 	getDb().prepare(`DELETE FROM Events WHERE eventID = ?`).run(id)

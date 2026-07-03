@@ -9,7 +9,10 @@ contextBridge.exposeInMainWorld("planner", {
     updateEvent: (id, changes) => ipcRenderer.invoke("events:update", id, changes),
     deleteEvent: (id) => ipcRenderer.invoke("events:delete", id),
 
-    createEventException: (id) => ipcRenderer.invoke("eventExceptions:create", id),
+    createTaskCompletion: (completion) => ipcRenderer.invoke("taskCompletions:create", completion),
+    deleteTaskCompletion: (completion) => ipcRenderer.invoke("taskCompletions:delete", completion),
+
+    createEventException: (exception) => ipcRenderer.invoke("eventExceptions:create", exception),
     deleteEventException: (id) => ipcRenderer.invoke("eventExceptions:delete", id),
 
     getNotesByDate: (date) => ipcRenderer.invoke("notes:getByDate", date),

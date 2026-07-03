@@ -69,6 +69,14 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     loadWeekEvents()
   }, [days])
 
+  async function handleTaskComplete(completion, isComplete) {
+    if (isComplete === 1) {
+      await window.planner.createTaskCompletion(completion)
+    } else {
+      await window.planner.deleteTaskCompletion(completion)
+    }
+  }
+
   const hasTasks = Object.values(weekTasks).some(
     (arr) => arr && arr.length > 0
   )
@@ -99,7 +107,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
           <div className={`week-tasks-row ${hasTasks ? "" : "empty"}`}>
             {days.map((day) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
-                <TaskList date={day} tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} />
+                <TaskList date={day} tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} onTaskComplete={handleTaskComplete} />
               </div>
             ))}
           </div>

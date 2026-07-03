@@ -44,6 +44,14 @@ function initDb() {
             FOREIGN KEY (parentEventID) REFERENCES Events(eventID)
         );
 
+        CREATE TABLE IF NOT EXISTS TaskCompletions (
+            id                      INTEGER PRIMARY KEY AUTOINCREMENT,
+            eventID                 INTEGER NOT NULL,
+            completedDateTime       TEXT NOT NULL,
+
+            FOREIGN KEY (eventID) REFERENCES Events(eventID)
+        );
+
         CREATE TABLE IF NOT EXISTS EventExceptions (
             id                      INTEGER PRIMARY KEY AUTOINCREMENT,
             eventID                 INTEGER NOT NULL,

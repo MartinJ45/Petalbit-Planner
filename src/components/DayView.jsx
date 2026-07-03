@@ -43,6 +43,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   async function loadTasks() {
     const todayTasks = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
     const recurringTasks = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Task")
+
     let result
     if (recurringTasks) {
       result = [...todayTasks, ...recurringTasks]
@@ -111,6 +112,15 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     await loadTasks()
   }
 
+  async function handleTaskComplete(completion, isComplete) {
+    if (isComplete === 1) {
+      await window.planner.createTaskCompletion(completion)
+    } else {
+      await window.planner.deleteTaskCompletion(completion)
+    }
+    await loadTasks()
+  }
+
   async function handleEventException(exception) {
     await window.planner.createEventException(exception)
     await loadEvents()
@@ -156,7 +166,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
               {/* <img src={assets.test} className="testing" /> */}
               <div className="ToDo-container">
                 <p>To Do</p>
-                <TaskList date={date} tasks={tasks} onItemExpand={onItemExpand} onEventUpdate={handleEventUpdate} className="-big"/>
+                <TaskList date={date} tasks={tasks} onItemExpand={onItemExpand} onEventUpdate={handleEventUpdate} onTaskComplete={handleTaskComplete} className="-big"/>
                 <button className="add-task-btn" onClick={() => onItemExpand({ type: "Task", obj: { startDateTime : dayjs(date).hour(23).minute(59) } })}>&#43;</button>
               </div>
             </div>
