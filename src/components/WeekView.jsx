@@ -99,7 +99,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
           <div className={`week-tasks-row ${hasTasks ? "" : "empty"}`}>
             {days.map((day) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
-                <TaskList tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} />
+                <TaskList date={day} tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} />
               </div>
             ))}
           </div>

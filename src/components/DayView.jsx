@@ -156,7 +156,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
               {/* <img src={assets.test} className="testing" /> */}
               <div className="ToDo-container">
                 <p>To Do</p>
-                <TaskList tasks={tasks} onItemExpand={onItemExpand} onEventUpdate={handleEventUpdate} className="-big"/>
+                <TaskList date={date} tasks={tasks} onItemExpand={onItemExpand} onEventUpdate={handleEventUpdate} className="-big"/>
                 <button className="add-task-btn" onClick={() => onItemExpand({ type: "Task", obj: { startDateTime : dayjs(date).hour(23).minute(59) } })}>&#43;</button>
               </div>
             </div>
