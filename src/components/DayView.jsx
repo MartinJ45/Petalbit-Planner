@@ -20,6 +20,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   const [events, setEvents] = useState([])
   const [tasks, setTasks] = useState([])
   const [notes, setNotes] = useState(null)
+  const allDayEvents = events.filter((event) => event.allDay === 1)
 
   const scrollRef = useRef(null)
   useEffect(() => {
@@ -157,10 +158,23 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
           <p>Date: {date.format("MM-DD-YYYY")}</p>
         </div>
         <div className="dayview-content">
-          <div className="schedule" ref={scrollRef}>
-            <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
-            <DayColumn date={date} events={events} onViewChange={onViewChange} onDateChange={onDateChange} onItemExpand={onItemExpand} />
+          <div className="schedule-container">
+            { allDayEvents.length > 0 && (
+              <div className="all-day-events">
+                <p>All Day Events</p>
+                {allDayEvents.map((event) => (
+                  <div className="all-day-event" style={{backgroundColor: event.color}} onClick={() => onItemExpand({type: "Event", obj: event})}>
+                    <p>{event.title}</p>
+                  </div>
+                ))}
+              </div>  
+            ) }
+            <div className="schedule" ref={scrollRef}>
+              <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
+              <DayColumn date={date} events={events} onViewChange={onViewChange} onDateChange={onDateChange} onItemExpand={onItemExpand} />
+            </div>
           </div>
+          
           <div className="dayview-sidebar">
             <div className="ToDo">
               {/* <img src={assets.test} className="testing" /> */}

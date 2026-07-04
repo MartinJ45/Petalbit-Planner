@@ -225,11 +225,13 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
                              DD : {mask : IMask.MaskedRange, from : 1, to : 31},
                              YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
                     value={date} onAccept={(value) => setDate(value)} />
-        <IMaskInput mask="00:00" placeholder="HH:MM" 
-                    blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
-                             MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
-                    value={startTime} onAccept={(value) => setStartTime(value)} />
-        { currentItem === "Event" && 
+        { allDay === 0 && (
+          <IMaskInput mask="00:00" placeholder="HH:MM" 
+                      blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                              MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                      value={startTime} onAccept={(value) => setStartTime(value)} />
+        ) }
+        { currentItem === "Event" && allDay === 0 && 
           <IMaskInput mask="00:00" placeholder="HH:MM" 
                       blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
                               MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}

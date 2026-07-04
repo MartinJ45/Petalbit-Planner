@@ -8,7 +8,8 @@ export default function DayColumn({ date, events, onViewChange, onDateChange, on
 
   if (events) {
     for (const event of events) {
-      console.log(event)
+      if (event.allDay === 1) continue
+
       const startHour = dayjs(event.startDateTime).hour()
       const startMinute = dayjs(event.startDateTime).minute()
       const startBlock = Math.floor((startHour * 2) + (startMinute / 30))

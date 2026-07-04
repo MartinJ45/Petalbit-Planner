@@ -27,6 +27,7 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   })
   const [weekTasks, setWeekTasks] = useState({})
   const [weekEvents, setWeekEvents] = useState({})
+  const weekAllDayEvents = Object.fromEntries(Object.entries(weekEvents).map(([key, events]) => [key, events.filter((event) => event.allDay === 1)]))
 
   const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
   const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
@@ -80,6 +81,9 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   const hasTasks = Object.values(weekTasks).some(
     (arr) => arr && arr.length > 0
   )
+  const hasAllDayEvents = Object.values(weekAllDayEvents).some(
+    (arr) => arr && arr.length > 0
+  )
 
   return (
     <div className="container">
@@ -103,10 +107,16 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
               </div>
             ))}
           </div>
-
-          <div className={`week-tasks-row ${hasTasks ? "" : "empty"}`}>
+          
+          <div className={`week-tasks-row ${hasTasks || hasAllDayEvents ? "" : "empty"}`}>
             {days.map((day) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} className="day-header">
+                {weekAllDayEvents[day.format("YYYY-MM-DD")]?.map((event) => (
+                  <div className="all-day-event" style={{backgroundColor: event.color}}>
+                    <p>{event.title}</p>
+                  </div>
+                ))}
+
                 <TaskList date={day} tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} onTaskComplete={handleTaskComplete} />
               </div>
             ))}

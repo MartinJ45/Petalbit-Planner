@@ -192,11 +192,33 @@ button {
     height: 88vh;
 }
 
-.schedule {
-    background-color: lightpink;
+.schedule-container {
+    display: flex;
+    flex-direction: column;
     height: 100%;
-    overflow-y: auto;
+    overflow: hidden;
+}
+
+.schedule {
     position: relative;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+}
+
+.all-day-events {
+    background: green;
+    text-align: center;
+    min-height: 6vh;
+    padding: 0.5vh;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5vh;
+}
+
+.all-day-event {
+    background: yellowgreen;
 }
 
 .dayview-sidebar {
