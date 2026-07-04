@@ -2,7 +2,7 @@ import DayColumn from "./DayColumn.jsx"
 import WinButtonRow from "./WinButtonRow.jsx"
 import TaskList from "./TaskList.jsx"
 import dayjs from "dayjs"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   function handlePrevWeek() {
@@ -38,10 +38,23 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   const scrollRef = useRef(null)
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = window.innerHeight * 0.04 * startScrollBlock
+  useLayoutEffect(() => {
+    const box = scrollRef.current
+    if (!box) return
+    let settled = false
+
+    const setPos = () => {
+      const maxScroll = box.scrollHeight - box.clientHeight
+      box.scrollTop = maxScroll * 0.03 * startScrollBlock
     }
+
+    setPos()
+    const ro = new ResizeObserver(() => {
+      if (!settled) setPos()
+    })
+    ro.observe(box)
+
+    return () => ro.disconnect()
   }, [])
 
   useEffect(() => {

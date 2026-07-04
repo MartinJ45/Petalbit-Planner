@@ -139,7 +139,7 @@ button {
 }
 
 .week-events::-webkit-scrollbar {
-    width: 1vw;
+    /* width: 1vw; */
 }
 
 .time-block {
