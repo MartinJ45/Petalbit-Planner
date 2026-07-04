@@ -21,7 +21,7 @@ ipcMain.handle("eventExceptions:create", (_, exception) => createEventException(
 ipcMain.handle("eventExceptions:delete", (_, id) => deleteEventException(id))
 
 ipcMain.handle("notes:getByDate", (_, date) => getNotesByDate(date))
-ipcMain.handle("notes:create", (_, note) => createNotes(note))
+ipcMain.handle("notes:create", (_, note) => createNote(note))
 ipcMain.handle("notes:update", (_, id, changes) => updateNote(id, changes))
 ipcMain.handle("notes:delete", (_, id) => deleteNote(id))
 
