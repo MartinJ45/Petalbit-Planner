@@ -57,18 +57,15 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     return () => ro.disconnect()
   }, [])
 
-  useEffect(() => {
-    async function loadWeekTasks() {
-      const tasksByDate = {}
-      for (const day of days) {
-        const todayTasks = await window.planner.getTasksByDate(day.format("YYYY-MM-DD"))
-        const recurringTasks = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Task")
-        tasksByDate[day.format("YYYY-MM-DD")] = [...todayTasks, ...recurringTasks]
-      }
-      setWeekTasks(tasksByDate)
-    }
-    loadWeekTasks()
-  }, [days])
+  function filterParentEvents(events) {
+    if (!events) return
+    const eventMap = new Map()
+    events.forEach(event => {
+      const key = event.parentEventID ?? event.eventID
+      eventMap.set(key, event)
+    })
+    return Array.from(eventMap.values())
+  }
 
   useEffect(() => {
     async function loadWeekEvents() {
@@ -76,11 +73,24 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
       for (const day of days) {
         const todayEvents = await window.planner.getEventsByDate(day.format("YYYY-MM-DD"))
         const recurringEvents = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Event")
-        eventsByDate[day.format("YYYY-MM-DD")] = [...todayEvents, ...recurringEvents]
+        eventsByDate[day.format("YYYY-MM-DD")] = filterParentEvents([...todayEvents, ...recurringEvents])
       }
       setWeekEvents(eventsByDate)
     }
     loadWeekEvents()
+  }, [days])
+
+  useEffect(() => {
+    async function loadWeekTasks() {
+      const tasksByDate = {}
+      for (const day of days) {
+        const todayTasks = await window.planner.getTasksByDate(day.format("YYYY-MM-DD"))
+        const recurringTasks = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Task")
+        tasksByDate[day.format("YYYY-MM-DD")] = filterParentEvents([...todayTasks, ...recurringTasks])
+      }
+      setWeekTasks(tasksByDate)
+    }
+    loadWeekTasks()
   }, [days])
 
   async function handleTaskComplete(completion, isComplete) {

@@ -29,14 +29,24 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     }
   }, [])
 
+  function filterParentEvents(events) {
+    if (!events) return
+    const eventMap = new Map()
+    events.forEach(event => {
+      const key = event.parentEventID ?? event.eventID
+      eventMap.set(key, event)
+    })
+    return Array.from(eventMap.values())
+  }
+
   async function loadEvents() {
     const todayEvents = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
     const recurringEvents = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Event")
     let result
     if (recurringEvents) {
-      result = [...todayEvents, ...recurringEvents]
+      result = filterParentEvents([...todayEvents, ...recurringEvents])
     } else {
-      result = todayEvents
+      result = filterParentEvents(todayEvents)
     }
     setEvents(result)
   }
@@ -47,9 +57,9 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
 
     let result
     if (recurringTasks) {
-      result = [...todayTasks, ...recurringTasks]
+      result = filterParentEvents([...todayTasks, ...recurringTasks])
     } else {
-      result = todayTasks
+      result = filterParentEvents(todayTasks)
     }
     setTasks(result)
   }

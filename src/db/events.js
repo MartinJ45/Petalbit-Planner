@@ -60,7 +60,7 @@ function getRecurringEvents(date, type) {
 																				FROM Events
 																				WHERE startDateTime < ?
 																				AND recurrenceRule != ''
-																				AND type = ?`).all(start.toISOString(), type)
+																				AND type = ?`).all(end.toISOString(), type)
 	
 	const relevantEvents = recurEvents.filter((event) => 
 		{

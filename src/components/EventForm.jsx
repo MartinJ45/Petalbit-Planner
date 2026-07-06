@@ -151,10 +151,6 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
       setDescription("")
       setLocation("")
     } else if (opp === "Update") {
-      // When updating the recrule of a series from a child
-      // if (!!existingEvent.recurrenceRule && existingEvent.recurrenceRule !== recRule) {
-      //   addNewParent(finalTitle, start, end, recRule)
-      // } else
       // When updating the event series
       if (!!existingEvent.recurrenceRule && !existingEvent.parentEventID) {
         if (updateSeriesRule === "This") {
