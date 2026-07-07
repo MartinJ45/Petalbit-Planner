@@ -23,9 +23,19 @@ function isTaskComplete(task, date) {
 function getEventByID(eventID) {
 	return getDb().prepare(`SELECT *
 													FROM Events
-													WHERE eventID = ?`).all(eventID)
+													WHERE eventID = ?
+													LIMIT 1`).all(eventID)[0]
 }
 
+function getEventsByParentID(parentEventID) {
+	return getDb().prepare(`SELECT *
+													FROM Events
+													WHERE parentEventID = ?
+													LIMIT 1`).all(parentEventID)
+}
+/**
+ * Gets all non-recurring events by date, all recurrence logic is handled by getRecurringEvents
+ */
 function getEventsByDate(date) {
 	const start = dayjs(date).startOf("day")
 	const end = start.add(1, "day")
@@ -35,6 +45,7 @@ function getEventsByDate(date) {
 													WHERE startDateTime >= ? 
 													AND startDateTime < ?
 													AND type = 'Event'
+													AND recurrenceRule = ''
 													ORDER BY startDateTime ASC`).all(start.toISOString(), end.toISOString())
 }
 
@@ -60,8 +71,8 @@ function getRecurringEvents(date, type) {
 																				FROM Events
 																				WHERE startDateTime < ?
 																				AND recurrenceRule != ''
+																				AND parentEventID IS NULL
 																				AND type = ?`).all(end.toISOString(), type)
-	
 	const relevantEvents = recurEvents.filter((event) => 
 		{
 			const startTime = dayjs(event.startDateTime).set("year", dayjs(date).year())
@@ -75,7 +86,6 @@ function getRecurringEvents(date, type) {
 																							FROM EventExceptions
 																							WHERE eventID = ?
 																							AND originalStartDateTime = ?`).all(event.eventID, startTime)											
-																		
 			if (updateOverride.length > 0 || deleteOverride.length > 0) {
 				return false
 			}
@@ -153,5 +163,5 @@ function deleteEvent(id) {
 	return { eventID: id }
 }
 
-module.exports = { getEventByID, getEventsByDate, getTasksByDate, getRecurringEvents, getUpcomingEventNotifications, 
+module.exports = { getEventByID, getEventsByParentID, getEventsByDate, getTasksByDate, getRecurringEvents, getUpcomingEventNotifications, 
                    createEvent, updateEvent, deleteEvent }

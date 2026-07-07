@@ -9,7 +9,8 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
-export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventSeriesUpdate, onEventDelete, onEventException, onClose, existingEvent }) {
+export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventSeriesUpdate, onEventDelete, 
+                                    onChildrenDelete, onEventException, onClose, existingEvent }) {
   const calendarID = 1
   const [title, setTitle] = useState(existingEvent.eventID ? existingEvent.title : "")
   const [description, setDescription] = useState(existingEvent.eventID ? existingEvent.description : "")
@@ -118,7 +119,11 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
     newRule = newRule + `;UNTIL=${dayjs(existingEvent.startDateTime).startOf("day").subtract(1, "day").utc().format("YYYYMMDD[T]HHmmss[Z]")}`
 
+    // Update parent
     onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule})
+
+    // Kill children of old parent past new parent date
+    onChildrenDelete(existingEvent.eventID, start)
     
     // Create a new parent
     onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
@@ -152,15 +157,15 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
       setLocation("")
     } else if (opp === "Update") {
       // When updating the event series
-      if (!!existingEvent.recurrenceRule && !existingEvent.parentEventID) {
-        if (updateSeriesRule === "This") {
+      if (!!existingEvent.recurrenceRule) {
+        if (updateSeriesRule === "This" && !existingEvent.parentEventID) {
           onEventCreate({parentEventID : existingEvent.eventID, calendarID, type : currentItem, title : finalTitle, 
-                         description, location, startDateTime : start, endDateTime : end, allDay, recurrenceRule : "",
+                         description, location, startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule,
                          originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString(), reminderMinutes, alarm, color})
         } else if (updateSeriesRule === "Following") {
           addNewParent(finalTitle, start, end, recurrenceRule)
         } else if (updateSeriesRule === "All") {
-          onEventSeriesUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
+          onEventSeriesUpdate({eventID: existingEvent.parentEventID ?? existingEvent.eventID, calendarID, title : finalTitle, description, location, 
                                startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
                                alarm, color})
         }
@@ -206,7 +211,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     }
   }
 
-  const isRecurringEvent = !!existingEvent.recurrenceRule && !existingEvent.parentEventID
+  const isRecurringEvent = !!existingEvent.recurrenceRule
 
   return (
     <div className="task-form">

@@ -42,6 +42,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
   async function loadEvents() {
     const todayEvents = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
     const recurringEvents = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Event")
+    
     let result
     if (recurringEvents) {
       result = filterParentEvents([...todayEvents, ...recurringEvents])
@@ -106,13 +107,18 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
 
   async function handleSeriesUpdate(updatedEvent) {
     const parent = await window.planner.getEventByID(updatedEvent.eventID)
-    const newStartTime = dayjs(parent.startDateTime).hour(dayjs(updatedEvent.startDateTime).hour()).minute(dayjs(updatedEvent.startDateTime).minute()).second(0).millisecond(0).toISOString()
-    const newEndTime = dayjs(parent.endDateTime).hour(dayjs(updatedEvent.endDateTime).hour()).minute(dayjs(updatedEvent.endDateTime).minute()).second(0).millisecond(0).toISOString()
+    const children = await window.planner.getEventsByParentID(updatedEvent.eventID)
 
-    updatedEvent.startDateTime = newStartTime
-    updatedEvent.endDateTime = newEndTime
+    for (const event of [parent, ...children]) {
+      const newStartTime = dayjs(event.startDateTime).hour(dayjs(updatedEvent.startDateTime).hour()).minute(dayjs(updatedEvent.startDateTime).minute()).second(0).millisecond(0).toISOString()
+      const newEndTime = dayjs(event.endDateTime).hour(dayjs(updatedEvent.endDateTime).hour()).minute(dayjs(updatedEvent.endDateTime).minute()).second(0).millisecond(0).toISOString()
+      event.startDateTime = newStartTime
+      event.endDateTime = newEndTime
 
-    await handleEventUpdate(updatedEvent)
+      await handleEventUpdate({...updatedEvent, eventID : event.eventID, parentEventID : event.parentEventID,
+                               startDateTime : newStartTime, endDateTime : newEndTime, 
+                               originalStartDateTime : event.originalStartDateTime})
+    }
   }
 
   async function handleEventDelete(eventID) {
@@ -121,6 +127,14 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
     setTasks((prevTasks) => prevTasks.filter((task) => task.eventID !== eventID))
     await loadEvents()
     await loadTasks()
+  }
+
+  async function handleChildrenDelete(eventID, date) {
+    const children = await window.planner.getEventsByParentID(eventID)
+    const filteredChildren = children.filter((event) => dayjs(event.startDateTime) > dayjs(date))
+    for (const event of filteredChildren) {
+      await handleEventDelete(event.eventID)
+    }
   }
 
   async function handleTaskComplete(completion, isComplete) {
@@ -201,7 +215,6 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
                   <textarea className="note-item" placeholder="Add Note" value={notes?.content ?? ""} 
                             onChange={(e) => setNotes({...notes, content : e.target.value})} onBlur={handleNoteChange} />
                 </div>
-                <button className="expand-btn" onClick={() => onItemExpand({ type: "notes", obj: null })}>&gt;</button>
               </div>
             </div>
           </div>
@@ -215,6 +228,7 @@ export default function DayView({ date, onViewChange, onDateChange, currentItem,
                                                      onEventUpdate={handleEventUpdate}
                                                      onEventSeriesUpdate={handleSeriesUpdate} 
                                                      onEventDelete={handleEventDelete}
+                                                     onChildrenDelete={handleChildrenDelete}
                                                      onEventException={handleEventException}
                                                      onClose={() => onItemExpand({ type: null, obj: null })} 
                                                      existingEvent={currentItem.obj} />

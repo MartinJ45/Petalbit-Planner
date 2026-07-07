@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron")
 
 contextBridge.exposeInMainWorld("planner", {
     getEventByID: (eventID) => ipcRenderer.invoke("events:getByID", eventID),
+    getEventsByParentID: (parentEventID) => ipcRenderer.invoke("events:getByParentID", parentEventID),
     getEventsByDate: (date) => ipcRenderer.invoke("events:getByDate", date),
     getTasksByDate: (date) => ipcRenderer.invoke("events:getTasksByDate", date),
     getRecurringEvents: (date, type) => ipcRenderer.invoke("events:getRecurringEvents", date, type),
