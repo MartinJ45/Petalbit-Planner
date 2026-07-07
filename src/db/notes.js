@@ -6,7 +6,7 @@ const timezone = require("dayjs/plugin/timezone")
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
-function getNotesByDate(date) {
+function getNoteByDate(date) {
     return getDb().prepare(`SELECT * FROM Notes WHERE date = ?`).get(date)
 }
 
@@ -24,6 +24,7 @@ function updateNote(id, changes) {
     const fields = Object.keys(updatedChanges).map(k => `${k} = ?`).join(", ")
     const values = Object.values(updatedChanges)
     getDb().prepare(`UPDATE Notes SET ${fields} WHERE noteID = ?`).run(...values, id)
+
     return { noteID: id, ...updatedChanges }
 }
 
@@ -32,4 +33,4 @@ function deleteNote(id) {
     return { noteID: id }
 }
 
-module.exports = { getNotesByDate, createNote, updateNote, deleteNote }
+module.exports = { getNoteByDate, createNote, updateNote, deleteNote }

@@ -3,7 +3,7 @@ const { getEventByID, getEventsByParentID, getEventsByDate, getTasksByDate, getR
         createEvent, updateEvent, deleteEvent } = require("../src/db/events")
 const { createTaskCompletion, deleteTaskCompletion } = require("../src/db/taskCompletions")
 const { createEventException, deleteEventException } = require("../src/db/eventExceptions")
-const { getNotesByDate, createNote, updateNote, deleteNote } = require("../src/db/notes")
+const { getNoteByDate, createNote, updateNote, deleteNote } = require("../src/db/notes")
 const { createCalendar, updateCalendar, deleteCalendar } = require("../src/db/calendars")
 
 ipcMain.handle("events:getByID", (_, eventID) => getEventByID(eventID))
@@ -21,7 +21,7 @@ ipcMain.handle("taskCompletions:delete", (_, completion) => deleteTaskCompletion
 ipcMain.handle("eventExceptions:create", (_, exception) => createEventException(exception))
 ipcMain.handle("eventExceptions:delete", (_, id) => deleteEventException(id))
 
-ipcMain.handle("notes:getByDate", (_, date) => getNotesByDate(date))
+ipcMain.handle("notes:getByDate", (_, date) => getNoteByDate(date))
 ipcMain.handle("notes:create", (_, note) => createNote(note))
 ipcMain.handle("notes:update", (_, id, changes) => updateNote(id, changes))
 ipcMain.handle("notes:delete", (_, id) => deleteNote(id))

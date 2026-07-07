@@ -33,20 +33,22 @@ function getEventsByParentID(parentEventID) {
 													WHERE parentEventID = ?
 													LIMIT 1`).all(parentEventID)
 }
-/**
- * Gets all non-recurring events by date, all recurrence logic is handled by getRecurringEvents
- */
+
 function getEventsByDate(date) {
 	const start = dayjs(date).startOf("day")
 	const end = start.add(1, "day")
 
-	return getDb().prepare(`SELECT * 
-													FROM Events 
-													WHERE startDateTime >= ? 
-													AND startDateTime < ?
-													AND type = 'Event'
-													AND recurrenceRule = ''
-													ORDER BY startDateTime ASC`).all(start.toISOString(), end.toISOString())
+	const events = getDb().prepare(`SELECT * 
+																	FROM Events 
+																	WHERE startDateTime >= ? 
+																	AND startDateTime < ?
+																	AND type = 'Event'
+																	ORDER BY startDateTime ASC`).all(start.toISOString(), end.toISOString())
+	
+	// Filters out parents of recurring events
+	const filteredEvents = events.filter((event) => !event.recurrenceRule || !!event.parentEventID)
+
+	return filteredEvents
 }
 
 function getTasksByDate(date) {
@@ -152,7 +154,8 @@ function updateEvent(id, changes) {
 	const fields = Object.keys(updatedChanges).map(k => `${k} = ?`).join(", ")
 	const values = Object.values(updatedChanges)
 	getDb().prepare(`UPDATE Events SET ${fields} WHERE eventID = ?`).run(...values, id)
-	return { eventID: id, ...updatedChanges }
+
+	return getDb().prepare(`SELECT * FROM Events WHERE eventID = ?`).get(id)
 }
 
 function deleteEvent(id) {
