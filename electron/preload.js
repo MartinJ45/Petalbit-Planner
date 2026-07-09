@@ -8,7 +8,7 @@ contextBridge.exposeInMainWorld("planner", {
     getRecurringEvents: (date, type) => ipcRenderer.invoke("events:getRecurringEvents", date, type),
     createEvent: (event) => ipcRenderer.invoke("events:create", event),
     updateEvent: (id, changes) => ipcRenderer.invoke("events:update", id, changes),
-    deleteEvent: (id) => ipcRenderer.invoke("events:delete", id),
+    deleteEvent: (event) => ipcRenderer.invoke("events:delete", event),
 
     createTaskCompletion: (completion) => ipcRenderer.invoke("taskCompletions:create", completion),
     deleteTaskCompletion: (completion) => ipcRenderer.invoke("taskCompletions:delete", completion),

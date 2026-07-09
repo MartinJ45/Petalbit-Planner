@@ -158,12 +158,12 @@ function updateEvent(id, changes) {
 	return getDb().prepare(`SELECT * FROM Events WHERE eventID = ?`).get(id)
 }
 
-function deleteEvent(id) {
-	getDb().prepare(`DELETE FROM TaskCompletions WHERE eventID = ?`).run(id)
-	getDb().prepare(`DELETE FROM EventExceptions WHERE eventID = ?`).run(id)
-	getDb().prepare(`DELETE FROM Events WHERE parentEventID = ?`).run(id)
-	getDb().prepare(`DELETE FROM Events WHERE eventID = ?`).run(id)
-	return { eventID: id }
+function deleteEvent(event) {
+	getDb().prepare(`DELETE FROM TaskCompletions WHERE eventID = ?`).run(event.eventID)
+	getDb().prepare(`DELETE FROM EventExceptions WHERE eventID = ?`).run(event.eventID)
+	getDb().prepare(`DELETE FROM Events WHERE parentEventID = ?`).run(event.eventID)
+	getDb().prepare(`DELETE FROM Events WHERE eventID = ?`).run(event.eventID)
+	return event
 }
 
 module.exports = { getEventByID, getEventsByParentID, getEventsByDate, getTasksByDate, getRecurringEvents, getUpcomingEventNotifications, 

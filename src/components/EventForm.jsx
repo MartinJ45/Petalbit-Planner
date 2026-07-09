@@ -195,17 +195,17 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
           newRule = newRule + `;UNTIL=${dayjs(existingEvent.startDateTime).startOf("day").subtract(1, "day").utc().format("YYYYMMDD[T]HHmmss[Z]")}`
 
-          onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule})
+          onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule, type : existingEvent.type})
         } else if (updateSeriesRule === "All") {
-          onEventDelete(existingEvent.eventID)
+          onEventDelete(existingEvent)
         }
       } else 
       // When deleting an updated event from the series
       if (!!existingEvent.parentEventID) {
         onEventException({ eventID : existingEvent.parentEventID, originalStartDateTime : dayjs(existingEvent.originalStartDateTime).toISOString() })
-        onEventDelete(existingEvent.eventID)
+        onEventDelete(existingEvent)
       } else {
-        onEventDelete(existingEvent.eventID)
+        onEventDelete(existingEvent)
       }
       onClose()
     }

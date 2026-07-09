@@ -14,8 +14,11 @@ export default function App() {
                                           })
   const startOfWeek = selectedDate.startOf("week")
 
-  const { events, loadEvents, tasks, loadTasks, note, loadNote } = useEvents(selectedDate)
-  const actions = useEventActions(loadEvents, loadTasks, loadNote)
+  const { weekEvents, loadEvents, loadWeekEvents, 
+          weekTasks, loadTasks, loadWeekTasks, 
+          weekNotes, loadNote } = useEvents(startOfWeek)
+  
+  const actions = useEventActions(loadEvents, loadWeekEvents, loadTasks, loadWeekTasks, loadNote)
 
   if (!localStorage.getItem("selectedCalendarID")) {
     localStorage.setItem("selectedCalendarID", "1")
@@ -28,14 +31,17 @@ export default function App() {
       </div>
       {view === "day" && <DayView date={selectedDate} 
                                   actions={actions}
-                                  events={events}
-                                  tasks={tasks}
-                                  note={note}
+                                  events={weekEvents[selectedDate.format("YYYY-MM-DD")]}
+                                  tasks={weekTasks[selectedDate.format("YYYY-MM-DD")]}
+                                  note={weekNotes[selectedDate.format("YYYY-MM-DD")]}
                                   onViewChange={setView} 
                                   onDateChange={setSelectedDate} 
                                   currentItem={expandedItem} 
                                   onItemExpand={setExpandedItem} />}
       {view === "week" && <WeekView startOfWeek={startOfWeek} 
+                                    actions={actions}
+                                    weekEvents={weekEvents}
+                                    weekTasks={weekTasks}
                                     onViewChange={setView} 
                                     onDateChange={setSelectedDate}  />}
     </div>

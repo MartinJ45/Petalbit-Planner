@@ -13,7 +13,7 @@ ipcMain.handle("events:getTasksByDate", (_, date) => getTasksByDate(date))
 ipcMain.handle("events:getRecurringEvents", (_, date, type) => getRecurringEvents(date, type))
 ipcMain.handle("events:create", (_, event) => createEvent(event))
 ipcMain.handle("events:update", (_, id, changes) => updateEvent(id, changes))
-ipcMain.handle("events:delete", (_, id) => deleteEvent(id))
+ipcMain.handle("events:delete", (_, event) => deleteEvent(event))
 
 ipcMain.handle("taskCompletions:create", (_, completion) => createTaskCompletion(completion))
 ipcMain.handle("taskCompletions:delete", (_, completion) => deleteTaskCompletion(completion))

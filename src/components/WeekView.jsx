@@ -4,7 +4,7 @@ import TaskList from "./TaskList.jsx"
 import dayjs from "dayjs"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
-export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
+export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, onViewChange, onDateChange }) {
   function handlePrevWeek() {
     const newStartOfWeek = startOfWeek.subtract(1, "week")
     onDateChange(newStartOfWeek)
@@ -18,15 +18,9 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
     onDateChange(newStartOfWeek)
   }
 
-  async function handleTaskUpdate(updatedTask) {
-    const result = await window.planner.updateEvent(updatedTask.eventID, updatedTask)
-  }
-
   const days = Array.from({ length: 7 }, (_, i) => {
     return startOfWeek.add(i, "day")
   })
-  const [weekTasks, setWeekTasks] = useState({})
-  const [weekEvents, setWeekEvents] = useState({})
   const weekAllDayEvents = Object.fromEntries(Object.entries(weekEvents).map(([key, events]) => [key, events.filter((event) => event.allDay === 1)]))
 
   const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
@@ -56,50 +50,6 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
 
     return () => ro.disconnect()
   }, [])
-
-  function filterParentEvents(events) {
-    if (!events) return
-    const eventMap = new Map()
-    events.forEach(event => {
-      const key = event.parentEventID ?? event.eventID
-      eventMap.set(key, event)
-    })
-    return Array.from(eventMap.values())
-  }
-
-  useEffect(() => {
-    async function loadWeekEvents() {
-      const eventsByDate = {}
-      for (const day of days) {
-        const todayEvents = await window.planner.getEventsByDate(day.format("YYYY-MM-DD"))
-        const recurringEvents = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Event")
-        eventsByDate[day.format("YYYY-MM-DD")] = filterParentEvents([...todayEvents, ...recurringEvents])
-      }
-      setWeekEvents(eventsByDate)
-    }
-    loadWeekEvents()
-  }, [days])
-
-  useEffect(() => {
-    async function loadWeekTasks() {
-      const tasksByDate = {}
-      for (const day of days) {
-        const todayTasks = await window.planner.getTasksByDate(day.format("YYYY-MM-DD"))
-        const recurringTasks = await window.planner.getRecurringEvents(day.format("YYYY-MM-DD"), "Task")
-        tasksByDate[day.format("YYYY-MM-DD")] = filterParentEvents([...todayTasks, ...recurringTasks])
-      }
-      setWeekTasks(tasksByDate)
-    }
-    loadWeekTasks()
-  }, [days])
-
-  async function handleTaskComplete(completion, isComplete) {
-    if (isComplete === 1) {
-      await window.planner.createTaskCompletion(completion)
-    } else {
-      await window.planner.deleteTaskCompletion(completion)
-    }
-  }
 
   const hasTasks = Object.values(weekTasks).some(
     (arr) => arr && arr.length > 0
@@ -140,7 +90,10 @@ export default function WeekView({ startOfWeek, onViewChange, onDateChange }) {
                   </div>
                 ))}
 
-                <TaskList date={day} tasks={weekTasks[day.format("YYYY-MM-DD")]} onEventUpdate={handleTaskUpdate} onTaskComplete={handleTaskComplete} />
+                <TaskList date={day} 
+                          tasks={weekTasks[day.format("YYYY-MM-DD")]} 
+                          onEventUpdate={actions.handleEventUpdate} 
+                          onTaskComplete={actions.handleTaskComplete} />
               </div>
             ))}
           </div>

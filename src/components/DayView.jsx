@@ -17,7 +17,12 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
-  const allDayEvents = events.filter((event) => event.allDay === 1)
+  let allDayEvents
+  if (events) {
+    allDayEvents = events.filter((event) => event.allDay === 1)
+  } else {
+    allDayEvents = []
+  }
 
   const scrollRef = useRef(null)
   useEffect(() => {

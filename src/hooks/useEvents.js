@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react"
+import dayjs from "dayjs"
 
-export default function useEvents(date) {
-  const [events, setEvents] = useState([])
-  const [tasks, setTasks] = useState([])
-  const [note, setNote] = useState(null)
+export default function useEvents(startOfWeek) {
+  const [weekEvents, setWeekEvents] = useState({})
+  const [weekTasks, setWeekTasks] = useState({})
+  const [weekNotes, setWeekNotes] = useState({})
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    return startOfWeek.add(i, "day")
+  })
 
   function filterParentEvents(events) {
     if (!events) return
@@ -15,9 +20,10 @@ export default function useEvents(date) {
     return Array.from(eventMap.values())
   }
 
-  async function loadEvents() {
-    const todayEvents = await window.planner.getEventsByDate(date.format("YYYY-MM-DD"))
-    const recurringEvents = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Event")
+  async function loadEvents(date) {
+    const formattedDate = dayjs(date).format("YYYY-MM-DD")
+    const todayEvents = await window.planner.getEventsByDate(formattedDate)
+    const recurringEvents = await window.planner.getRecurringEvents(formattedDate, "Event")
     
     let result
     if (recurringEvents) {
@@ -25,13 +31,13 @@ export default function useEvents(date) {
     } else {
       result = filterParentEvents(todayEvents)
     }
-
-    setEvents(result)
+    setWeekEvents(prev => ({...prev, [formattedDate] : result}))
   }
 
-  async function loadTasks() {
-    const todayTasks = await window.planner.getTasksByDate(date.format("YYYY-MM-DD"))
-    const recurringTasks = await window.planner.getRecurringEvents(date.format("YYYY-MM-DD"), "Task")
+  async function loadTasks(date) {
+    const formattedDate = dayjs(date).format("YYYY-MM-DD")
+    const todayTasks = await window.planner.getTasksByDate(formattedDate)
+    const recurringTasks = await window.planner.getRecurringEvents(formattedDate, "Task")
 
     let result
     if (recurringTasks) {
@@ -39,19 +45,38 @@ export default function useEvents(date) {
     } else {
       result = filterParentEvents(todayTasks)
     }
-    setTasks(result)
+    setWeekTasks(prev => ({...prev, [formattedDate] : result}))
   }
 
-  async function loadNote() {
-    const result = await window.planner.getNoteByDate(date.format("YYYY-MM-DD"))
-    setNote(result)
+  async function loadNote(date) {
+    const formattedDate = dayjs(date).format("YYYY-MM-DD")
+    const result = await window.planner.getNoteByDate(formattedDate)
+    setWeekNotes(prev => ({...prev, [formattedDate] : result}))
+  }
+
+  async function loadWeekEvents() {
+    for (const day of days) {
+      loadEvents(day)
+    }
+  }
+
+  async function loadWeekTasks() {
+    for (const day of days) {
+      loadTasks(day)
+    }
+  }
+
+  async function loadWeekNotes() {
+    for (const day of days) {
+      loadNote(day)
+    }
   }
 
   useEffect(() => {
-    loadEvents()
-    loadTasks()
-    loadNote()
-  }, [date])
+    loadWeekEvents()
+    loadWeekTasks()
+    loadWeekNotes()
+  }, [dayjs(startOfWeek).format("YYYY-MM-DD")])
 
-  return { events, loadEvents, tasks, loadTasks, note, loadNote }
+  return { weekEvents, loadEvents, loadWeekEvents, weekTasks, loadTasks, loadWeekTasks, weekNotes, loadNote }
 }

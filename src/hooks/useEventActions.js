@@ -1,20 +1,40 @@
-export default function useEventActions(loadEvents, loadTasks, loadNotes) {
+import dayjs from "dayjs"
+
+export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, loadWeekTasks, loadNotes) {
   // Event Handlers
   async function handleEventCreate(event) {
     const newEvent = await window.planner.createEvent(event)
-    if (newEvent.type === "Event") {
-      await loadEvents()
+    const date = dayjs(event.startDateTime).format("YYYY-MM-DD")
+    if (event.type === "Event") {
+      if (!!event.recurrenceRule && !event.parentEventID) {
+        await loadWeekEvents()
+      } else {
+        await loadEvents(date)
+      }
     } else {
-      await loadTasks()
+      if (!!event.recurrenceRule && !event.parentEventID) {
+        await loadWeekTasks()
+      } else {
+        await loadTasks(date)
+      }
     }
   }
 
   async function handleEventUpdate(updatedEvent) {
     const result = await window.planner.updateEvent(updatedEvent.eventID, updatedEvent)
-    if (result.type === "Event") {
-      await loadEvents()
+    const date = dayjs(updatedEvent.startDateTime).format("YYYY-MM-DD")
+    if (updatedEvent.type === "Event") {
+      if (!!updatedEvent.recurrenceRule && !updatedEvent.parentEventID) {
+        await loadWeekEvents()
+      } else {
+        await loadEvents(date)
+      }
     } else {
-      await loadTasks()
+      if (!!updatedEvent.recurrenceRule && !updatedEvent.parentEventID) {
+        await loadWeekTasks()
+      } else {
+        await loadTasks(date)
+      }
     }
   }
 
@@ -34,36 +54,51 @@ export default function useEventActions(loadEvents, loadTasks, loadNotes) {
     }
   }
 
-  async function handleEventDelete(eventID) {
-    await window.planner.deleteEvent(eventID)
-    await loadEvents()
-    await loadTasks()
+  async function handleEventDelete(event) {
+    await window.planner.deleteEvent(event)
+    const date = dayjs(event.startDateTime).format("YYYY-MM-DD")
+    if (event.type === "Event") {
+      if (!!event.recurrenceRule && !event.parentEventID) {
+        await loadWeekEvents()
+      } else {
+        await loadEvents(date)
+      }
+    } else {
+      if (!!event.recurrenceRule && !event.parentEventID) {
+        await loadWeekTasks()
+      } else {
+        await loadTasks(date)
+      }
+    }
   }
 
   async function handleChildrenDelete(eventID, date) {
     const children = await window.planner.getEventsByParentID(eventID)
     const filteredChildren = children.filter((event) => dayjs(event.startDateTime) > dayjs(date))
     for (const event of filteredChildren) {
-      await handleEventDelete(event.eventID)
+      await handleEventDelete(event)
     }
   }
 
   async function handleTaskComplete(completion, isComplete) {
+    const date = dayjs(completion.completedDateTime).format("YYYY-MM-DD")
     if (isComplete === 1) {
       await window.planner.createTaskCompletion(completion)
     } else {
       await window.planner.deleteTaskCompletion(completion)
     }
-    await loadTasks()
+    await loadTasks(date)
   }
 
   async function handleEventException(exception) {
+    const date = dayjs(exception.originalStartDateTime).format("YYYY-MM-DD")
     await window.planner.createEventException(exception)
-    await loadEvents()
-    await loadTasks()
+    await loadEvents(date)
+    await loadTasks(date)
   }
 
   async function handleNoteChange(note) {
+    const date = dayjs(note.date).format("YYYY-MM-DD")
     if (note.noteID) {
       if (note.content === "") {
         await window.planner.deleteNote(note.noteID)
@@ -73,7 +108,7 @@ export default function useEventActions(loadEvents, loadTasks, loadNotes) {
     } else {
       const newNote = await window.planner.createNote(note)
     }
-    loadNotes()
+    loadNotes(date)
   }
 
   return { handleEventCreate, handleEventUpdate, handleSeriesUpdate, handleTaskComplete, handleNoteChange, 
