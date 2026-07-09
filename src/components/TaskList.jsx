@@ -17,9 +17,9 @@ export default function TaskList({ date, tasks, onItemExpand, onEventUpdate, onT
   return (
     <div className="task-list">
       {tasks.map((task) => (
-        <div key={task.eventID} className={`task-item${className}`} onClick={() => onItemExpand && onItemExpand({ type: "Task", obj: {...task, startDateTime : dayjs(date).hour(dayjs(task.startDateTime).hour()).minute(dayjs(task.startDateTime).minute()).toISOString()} })}>
-          <input type="checkbox" checked={task.isComplete === 1} onChange={() => handleTaskChange(task)}
-                 onClick={(e) => e.stopPropagation()} />
+        <div key={task.eventID} className={`task-item${className}`} 
+             onClick={(e) => {e.stopPropagation(); onItemExpand && onItemExpand({ type: "Task", obj: {...task, startDateTime : dayjs(date).hour(dayjs(task.startDateTime).hour()).minute(dayjs(task.startDateTime).minute()).toISOString()} })}}>
+          <input type="checkbox" checked={task.isComplete === 1} onChange={() => handleTaskChange(task)} />
           <p>{task.title}</p>
         </div>
       ))}

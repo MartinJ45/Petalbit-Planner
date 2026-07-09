@@ -7,7 +7,7 @@ function getTasksByDate(date) {
 function createTask(task) {
     const { taskTitle, taskDescription, taskDate, taskReminder, taskAlarm, taskColor } = task
     const result = getDb().prepare(`INSERT INTO Tasks (taskTitle, taskDescription, taskDate, taskReminder, taskAlarm, taskColor) VALUES (?, ?, ?, ?, ?, ?)`)
-                          .run(taskTitle, taskDescription, taskDate, taskReminder, taskAlarm, taskColor ?? "blue")
+                          .run(taskTitle, taskDescription, taskDate, taskReminder, taskAlarm, taskColor ?? "#4e7adf")
     return { taskID: result.lastInsertRowid, ...task }
 }
 

@@ -5,14 +5,14 @@ export default function TaskForm({ onTaskCreate, onTaskUpdate, onTaskDelete, onC
   const [taskDescription, setTaskDescription] = useState(existingTask ? existingTask.taskDescription : "")
   const [taskReminder, setTaskReminder] = useState(existingTask ? existingTask.taskReminder : "")
   const [taskAlarm, setTaskAlarm] = useState(existingTask ? existingTask.taskAlarm : "")
-  const [taskColor, setTaskColor] = useState(existingTask ? existingTask.taskColor : "blue")
+  const [taskColor, setTaskColor] = useState(existingTask ? existingTask.taskColor : "#4e7adf")
 
   useEffect(() => {
     setTaskTitle(existingTask ? existingTask.taskTitle : "")
     setTaskDescription(existingTask ? existingTask.taskDescription : "")
     setTaskReminder(existingTask ? existingTask.taskReminder : "")
     setTaskAlarm(existingTask ? existingTask.taskAlarm : "")
-    setTaskColor(existingTask ? existingTask.taskColor : "blue")
+    setTaskColor(existingTask ? existingTask.taskColor : "#4e7adf")
   }, [existingTask])
 
   const isEdit = !!existingTask

@@ -23,6 +23,7 @@ export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, l
   async function handleEventUpdate(updatedEvent) {
     const result = await window.planner.updateEvent(updatedEvent.eventID, updatedEvent)
     const date = dayjs(updatedEvent.startDateTime).format("YYYY-MM-DD")
+    console.log("UPDATED", updatedEvent)
     if (updatedEvent.type === "Event") {
       if (!!updatedEvent.recurrenceRule && !updatedEvent.parentEventID) {
         await loadWeekEvents()

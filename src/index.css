@@ -253,13 +253,21 @@ button {
 
 .task-form {
     position: absolute;
-    width: 75%;
+    width: 37.5%;
     height: 75%;
     top: 10%;
-    left: 10%;
     background-color: lightyellow;
     padding: 2vh;
     border: 1px solid black;
+    z-index: 2;
+}
+
+.task-form-left {
+    left: 5%;
+}
+
+.task-form-right {
+    left: 55%;
 }
 
 .form-content {

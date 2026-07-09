@@ -96,17 +96,6 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
       </div>
       <div className="page">
         <WinButtonRow />
-        { (currentItem.type === "Event" || currentItem.type === "Task") && 
-                                          <EventForm currentItem={currentItem.type}
-                                                     onEventCreate={actions.handleEventCreate} 
-                                                     onEventUpdate={actions.handleEventUpdate}
-                                                     onEventSeriesUpdate={actions.handleSeriesUpdate} 
-                                                     onEventDelete={actions.handleEventDelete}
-                                                     onChildrenDelete={actions.handleChildrenDelete}
-                                                     onEventException={actions.handleEventException}
-                                                     onClose={() => onItemExpand({ type: null, obj: null })} 
-                                                     existingEvent={currentItem.obj} />
-        }
       </div>
     </div>
   )

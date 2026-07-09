@@ -15,7 +15,7 @@ function initDb() {
         CREATE TABLE IF NOT EXISTS Calendars(
             calendarID          INTEGER PRIMARY KEY AUTOINCREMENT,
             name                TEXT NOT NULL,
-            color               TEXT DEFAULT "blue",
+            color               TEXT DEFAULT "#4e7adf",
             provider            TEXT,
             remoteCalendarID    TEXT
         );
@@ -36,7 +36,7 @@ function initDb() {
             originalStartDateTime   TEXT,
             reminderMinutes         INTEGER DEFAULT 0,
             alarm                   INTEGER DEFAULT 0,
-            color                   TEXT DEFAULT "blue",
+            color                   TEXT DEFAULT "#4e7adf",
             createdAt               TEXT DEFAULT CURRENT_TIMESTAMP,
             updatedAt               TEXT DEFAULT CURRENT_TIMESTAMP,
 

@@ -4,7 +4,7 @@ import TaskList from "./TaskList.jsx"
 import dayjs from "dayjs"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
-export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, onViewChange, onDateChange }) {
+export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, onViewChange, onDateChange, onItemExpand }) {
   function handlePrevWeek() {
     const newStartOfWeek = startOfWeek.subtract(1, "week")
     onDateChange(newStartOfWeek)
@@ -93,7 +93,8 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
                 <TaskList date={day} 
                           tasks={weekTasks[day.format("YYYY-MM-DD")]} 
                           onEventUpdate={actions.handleEventUpdate} 
-                          onTaskComplete={actions.handleTaskComplete} />
+                          onTaskComplete={actions.handleTaskComplete}
+                          onItemExpand={onItemExpand} />
               </div>
             ))}
           </div>
@@ -101,7 +102,12 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
           <div className="week-events" ref={scrollRef}>
             <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
             {days.map((day) => (
-              <DayColumn key={day.toString()} date={day} events={weekEvents[day.format("YYYY-MM-DD")]} onViewChange={onViewChange} onDateChange={onDateChange} />
+              <DayColumn key={day.toString()} 
+                         date={day} 
+                         events={weekEvents[day.format("YYYY-MM-DD")]} 
+                         onViewChange={onViewChange} 
+                         onDateChange={onDateChange} 
+                         onItemExpand={onItemExpand}/>
             ))}
           </div>
         </div>

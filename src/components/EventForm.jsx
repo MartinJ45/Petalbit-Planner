@@ -30,7 +30,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
   const [reminderMinutes, setReminderMinutes] = useState(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
   const [alarm, setAlarm] = useState(existingEvent.eventID ? existingEvent.alarm : 0)
-  const [color, setColor] = useState(existingEvent.eventID ? existingEvent.color : "blue")
+  const [color, setColor] = useState(existingEvent.eventID ? existingEvent.color : "#4e7adf")
 
   const [showRecurPopup, setShowRecurPopup] = useState("") // Update or Delete
   const [updateSeriesRule, setUpdateSeriesRule] = useState("This") // This, Following, or All
@@ -65,7 +65,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
     setReminderMinutes(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
     setAlarm(existingEvent.eventID ? existingEvent.alarm : 0)
-    setColor(existingEvent.eventID ? existingEvent.color : "blue")
+    setColor(existingEvent.eventID ? existingEvent.color : "#4e7adf")
   }, [existingEvent])
 
   useEffect(() => {
@@ -120,7 +120,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     newRule = newRule + `;UNTIL=${dayjs(existingEvent.startDateTime).startOf("day").subtract(1, "day").utc().format("YYYYMMDD[T]HHmmss[Z]")}`
 
     // Update parent
-    onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule})
+    onEventUpdate({eventID: existingEvent.eventID, recurrenceRule : newRule, type : existingEvent.type})
 
     // Kill children of old parent past new parent date
     onChildrenDelete(existingEvent.eventID, start)
@@ -165,14 +165,15 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
         } else if (updateSeriesRule === "Following") {
           addNewParent(finalTitle, start, end, recurrenceRule)
         } else if (updateSeriesRule === "All") {
-          onEventSeriesUpdate({eventID: existingEvent.parentEventID ?? existingEvent.eventID, calendarID, title : finalTitle, description, location, 
-                               startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
-                               alarm, color})
+          onEventSeriesUpdate({eventID: existingEvent.parentEventID ?? existingEvent.eventID, calendarID, 
+                               type : existingEvent.type, title : finalTitle, description, location, 
+                               startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, 
+                               reminderMinutes, alarm, color})
         }
       } else {
-        onEventUpdate({eventID: existingEvent.eventID, calendarID, title : finalTitle, description, location, 
-                       startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, reminderMinutes, 
-                       alarm, color})
+        onEventUpdate({eventID: existingEvent.eventID, calendarID, type : existingEvent.type, title : finalTitle, 
+                       description, location, startDateTime : start, endDateTime : end, allDay, 
+                       recurrenceRule : recRule, reminderMinutes, alarm, color})
       }
       onClose()
     } else if (opp === "Delete") {
@@ -214,130 +215,131 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
   const isRecurringEvent = !!existingEvent.recurrenceRule
 
   return (
-    <div className="task-form">
-      <div className="form-content">
-        <div className="win-btn-row">
-          <button className="win-btn" onClick={onClose}>x</button>
-        </div>
-        <input className="title-input" type="text" placeholder="Add Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-
-        <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
-                    blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
-                             DD : {mask : IMask.MaskedRange, from : 1, to : 31},
-                             YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
-                    value={date} onAccept={(value) => setDate(value)} />
-        { allDay === 0 && (
-          <IMaskInput mask="00:00" placeholder="HH:MM" 
-                      blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
-                              MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
-                      value={startTime} onAccept={(value) => setStartTime(value)} />
-        ) }
-        { currentItem === "Event" && allDay === 0 && 
-          <IMaskInput mask="00:00" placeholder="HH:MM" 
-                      blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
-                              MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
-                      value={endTime} onAccept={(value) => setEndTime(value)} />
-        }
-        <div>
-          <input type="checkbox" checked={allDay} onChange={() => setAllDay(allDay === 1 ? 0 : 1)}/>
-        </div>
-
-        <select value={recRuleDropdown} onChange={(e) => setRecRuleDropdown(e.target.value)}>
-          <option value="NONE">None</option>
-          <option value="FREQ=DAILY">Daily</option>
-          <option value="FREQ=WEEKLY">Weekly</option>
-          <option value="FREQ=MONTHLY">Monthly</option>
-          <option value="FREQ=YEARLY">Yearly</option>
-          <option value="FREQ=WEEKLY;BYDAY">Custom</option>
-        </select>
-        { recRuleDropdown !== "NONE" &&
-          <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
-                    blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
-                             DD : {mask : IMask.MaskedRange, from : 1, to : 31},
-                             YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
-                    value={recRuleEndDate} onAccept={(value) => setRecRuleEndDate(value)} />
-        }
-        { recRuleDropdown === "FREQ=WEEKLY;BYDAY" &&
-          <div>
-            <input type="checkbox" checked={recRuleCustom.includes("SU")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("SU") ? 
-                                                   prev.filter((day) => day !== "SU") : [...prev, "SU"])}/>
-            <input type="checkbox" checked={recRuleCustom.includes("MO")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("MO") ? 
-                                                   prev.filter((day) => day !== "MO") : [...prev, "MO"])}/>
-            <input type="checkbox" checked={recRuleCustom.includes("TU")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("TU") ? 
-                                                   prev.filter((day) => day !== "TU") : [...prev, "TU"])}/>
-            <input type="checkbox" checked={recRuleCustom.includes("WE")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("WE") ? 
-                                                   prev.filter((day) => day !== "WE") : [...prev, "WE"])}/>
-            <input type="checkbox" checked={recRuleCustom.includes("TH")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("TH") ? 
-                                                   prev.filter((day) => day !== "TH") : [...prev, "TH"])}/>
-            <input type="checkbox" checked={recRuleCustom.includes("FR")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("FR") ? 
-                                                   prev.filter((day) => day !== "FR") : [...prev, "FR"])}/>
-            <input type="checkbox" checked={recRuleCustom.includes("SA")} 
-                  onChange={() => setRecRuleCustom(prev => prev.includes("SA") ? 
-                                                   prev.filter((day) => day !== "SA") : [...prev, "SA"])}/>
-          </div>
-        }
-
-        <input className="title-input" type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
-
-        <div className="notif-btn-row">
-          <button className="win-btn" onClick={() => setReminderMinutes(10)}>10</button>
-          <button className="win-btn" onClick={() => setReminderMinutes(30)}>30</button>
-          <button className="win-btn" onClick={() => setReminderMinutes(60)}>1</button>
-        </div>
-        <div className="notif-btn-row">
-          <button className="win-btn" onClick={() => setAlarm(1)}>Y</button>
-        </div>
-        Color:
-        <div className="color-btn-row">
-          <button className="win-btn" onClick={() => setColor("blue")}>B</button>
-          <button className="win-btn" onClick={() => setColor("red")}>R</button>
-          <button className="win-btn" onClick={() => setColor("green")}>G</button>
-          <button className="win-btn" onClick={() => setColor("yellow")}>Y</button>
-          <button className="win-btn" onClick={() => setColor("purple")}>P</button>
-          <button className="win-btn" onClick={() => setColor("")}>C</button>
-        </div>
-
-        <textarea placeholder="Add Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-        
-        <button className="edit-task-btn" onClick={() => {generateRecurrenceRule(); isEdit ? (isRecurringEvent && dayjs(existingEvent.startDateTime).format("MM/DD/YYYY") === date ? setShowRecurPopup("Update") : handleSubmit("Update")) : handleSubmit("Create")}}>
-          { isEdit ? "Update" : "Create" } {currentItem}
-        </button>
-        { isEdit && <button className="edit-task-btn" onClick={() => isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete")}>Delete {currentItem}</button> }
-      
-        { showRecurPopup !== "" && (
-          <div className="recur-popup-cancel" onClick={() => setShowRecurPopup("")}>
-            <div className="recur-popup" onClick={(e) => e.stopPropagation()}> 
-              <p>{showRecurPopup} Recurring Event</p>
-
-              { existingEvent.recurrenceRule === recurrenceRule && (
-                <div className="recur-popup-row">
-                  <input type="radio" onChange={() => setUpdateSeriesRule("This")} checked={updateSeriesRule === "This"}/>
-                  <p>This event</p>
-                </div>
-              )}
-              <div className="recur-popup-row">
-                <input type="radio" onChange={() => setUpdateSeriesRule("Following")} checked={updateSeriesRule === "Following"}/>
-                <p>This and following events</p>
-              </div>
-              <div className="recur-popup-row">
-                <input type="radio" onChange={() => setUpdateSeriesRule("All")} checked={updateSeriesRule === "All"}/>
-                <p>All events</p>
-              </div>
-              <div className="recur-popup-row">
-                <button className="recur-popup-btn" onClick={() => setShowRecurPopup("")}>Cancel</button>
-                <button className="recur-popup-btn" onClick={() => handleSubmit(showRecurPopup)}>Ok</button>
-              </div>
-
-            </div>
-          </div>
-        ) }
+    <div className="form-content">
+      <div className="win-btn-row">
+        <button className="win-btn" onClick={onClose}>x</button>
       </div>
+      <input className="title-input" type="text" placeholder="Add Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+
+      <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
+                  blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
+                            DD : {mask : IMask.MaskedRange, from : 1, to : 31},
+                            YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
+                  value={date} onAccept={(value) => setDate(value)} />
+      { allDay === 0 && (
+        <IMaskInput mask="00:00" placeholder="HH:MM" 
+                    blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                            MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                    value={startTime} onAccept={(value) => setStartTime(value)} />
+      ) }
+      { currentItem === "Event" && allDay === 0 && 
+        <IMaskInput mask="00:00" placeholder="HH:MM" 
+                    blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                            MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                    value={endTime} onAccept={(value) => setEndTime(value)} />
+      }
+      <div>
+        <input type="checkbox" checked={allDay} onChange={() => setAllDay(allDay === 1 ? 0 : 1)}/>
+      </div>
+
+      <select value={recRuleDropdown} onChange={(e) => setRecRuleDropdown(e.target.value)}>
+        <option value="NONE">None</option>
+        <option value="FREQ=DAILY">Daily</option>
+        <option value="FREQ=WEEKLY">Weekly</option>
+        <option value="FREQ=MONTHLY">Monthly</option>
+        <option value="FREQ=YEARLY">Yearly</option>
+        <option value="FREQ=WEEKLY;BYDAY">Custom</option>
+      </select>
+      { recRuleDropdown !== "NONE" &&
+        <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
+                  blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
+                            DD : {mask : IMask.MaskedRange, from : 1, to : 31},
+                            YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
+                  value={recRuleEndDate} onAccept={(value) => setRecRuleEndDate(value)} />
+      }
+      { recRuleDropdown === "FREQ=WEEKLY;BYDAY" &&
+        <div>
+          <input type="checkbox" checked={recRuleCustom.includes("SU")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("SU") ? 
+                                                  prev.filter((day) => day !== "SU") : [...prev, "SU"])}/>
+          <input type="checkbox" checked={recRuleCustom.includes("MO")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("MO") ? 
+                                                  prev.filter((day) => day !== "MO") : [...prev, "MO"])}/>
+          <input type="checkbox" checked={recRuleCustom.includes("TU")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("TU") ? 
+                                                  prev.filter((day) => day !== "TU") : [...prev, "TU"])}/>
+          <input type="checkbox" checked={recRuleCustom.includes("WE")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("WE") ? 
+                                                  prev.filter((day) => day !== "WE") : [...prev, "WE"])}/>
+          <input type="checkbox" checked={recRuleCustom.includes("TH")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("TH") ? 
+                                                  prev.filter((day) => day !== "TH") : [...prev, "TH"])}/>
+          <input type="checkbox" checked={recRuleCustom.includes("FR")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("FR") ? 
+                                                  prev.filter((day) => day !== "FR") : [...prev, "FR"])}/>
+          <input type="checkbox" checked={recRuleCustom.includes("SA")} 
+                onChange={() => setRecRuleCustom(prev => prev.includes("SA") ? 
+                                                  prev.filter((day) => day !== "SA") : [...prev, "SA"])}/>
+        </div>
+      }
+
+      <input className="title-input" type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
+
+      <div className="notif-btn-row">
+        <button className="win-btn" onClick={() => setReminderMinutes(10)}>10</button>
+        <button className="win-btn" onClick={() => setReminderMinutes(30)}>30</button>
+        <button className="win-btn" onClick={() => setReminderMinutes(60)}>1</button>
+      </div>
+      <div className="notif-btn-row">
+        <button className="win-btn" onClick={() => setAlarm(1)}>Y</button>
+      </div>
+      Color:
+      <div className="color-btn-row">
+        <button className="win-btn" onClick={() => setColor("#f6624f")} style={{backgroundColor: "#f6624f"}}></button>
+        <button className="win-btn" onClick={() => setColor("#ffca6b")} style={{backgroundColor: "#ffca6b"}}></button>
+        <button className="win-btn" onClick={() => setColor("#ffea84")} style={{backgroundColor: "#ffea84"}}></button>
+        <button className="win-btn" onClick={() => setColor("#8be364")} style={{backgroundColor: "#8be364"}}></button>
+        <button className="win-btn" onClick={() => setColor("#4e7adf")} style={{backgroundColor: "#4e7adf"}}></button>
+        <button className="win-btn" onClick={() => setColor("#5db0ef")} style={{backgroundColor: "#5db0ef"}}></button>
+        <button className="win-btn" onClick={() => setColor("#9867e0")} style={{backgroundColor: "#9867e0"}}></button>
+        <button className="win-btn" onClick={() => setColor("#ababab")} style={{backgroundColor: "#ababab"}}></button>
+        <button className="win-btn"></button>
+      </div>
+
+      <textarea placeholder="Add Description" value={description} onChange={(e) => setDescription(e.target.value)} />
+      
+      <button className="edit-task-btn" onClick={() => {generateRecurrenceRule(); isEdit ? (isRecurringEvent && dayjs(existingEvent.startDateTime).format("MM/DD/YYYY") === date ? setShowRecurPopup("Update") : handleSubmit("Update")) : handleSubmit("Create")}}>
+        { isEdit ? "Update" : "Create" } {currentItem}
+      </button>
+      { isEdit && <button className="edit-task-btn" onClick={() => isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete")}>Delete {currentItem}</button> }
+    
+      { showRecurPopup !== "" && (
+        <div className="recur-popup-cancel" onClick={() => setShowRecurPopup("")}>
+          <div className="recur-popup" onClick={(e) => e.stopPropagation()}> 
+            <p>{showRecurPopup} Recurring Event</p>
+
+            { existingEvent.recurrenceRule === recurrenceRule && (
+              <div className="recur-popup-row">
+                <input type="radio" onChange={() => setUpdateSeriesRule("This")} checked={updateSeriesRule === "This"}/>
+                <p>This event</p>
+              </div>
+            )}
+            <div className="recur-popup-row">
+              <input type="radio" onChange={() => setUpdateSeriesRule("Following")} checked={updateSeriesRule === "Following"}/>
+              <p>This and following events</p>
+            </div>
+            <div className="recur-popup-row">
+              <input type="radio" onChange={() => setUpdateSeriesRule("All")} checked={updateSeriesRule === "All"}/>
+              <p>All events</p>
+            </div>
+            <div className="recur-popup-row">
+              <button className="recur-popup-btn" onClick={() => setShowRecurPopup("")}>Cancel</button>
+              <button className="recur-popup-btn" onClick={() => handleSubmit(showRecurPopup)}>Ok</button>
+            </div>
+
+          </div>
+        </div>
+      ) }
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import WeekView from "./components/WeekView.jsx"
 import DayView from "./components/DayView.jsx"
+import EventForm from "./components/EventForm.jsx"
 import useEventActions from "./hooks/useEventActions.js"
 import useEvents from "./hooks/useEvents.js"
 import dayjs from "dayjs"
@@ -19,6 +20,8 @@ export default function App() {
           weekNotes, loadNote } = useEvents(startOfWeek)
   
   const actions = useEventActions(loadEvents, loadWeekEvents, loadTasks, loadWeekTasks, loadNote)
+
+  const position = view === "day" ? "right" : (expandedItem.obj && dayjs(expandedItem.obj.startDateTime).day() < 4 ? "right" : "left")
 
   if (!localStorage.getItem("selectedCalendarID")) {
     localStorage.setItem("selectedCalendarID", "1")
@@ -43,7 +46,21 @@ export default function App() {
                                     weekEvents={weekEvents}
                                     weekTasks={weekTasks}
                                     onViewChange={setView} 
-                                    onDateChange={setSelectedDate}  />}
+                                    onDateChange={setSelectedDate}
+                                    onItemExpand={setExpandedItem}  />}
+      { (expandedItem.type === "Event" || expandedItem.type === "Task") && 
+                          <div className={`task-form task-form-${position}`}>
+                            <EventForm currentItem={expandedItem.type}
+                                     onEventCreate={actions.handleEventCreate} 
+                                     onEventUpdate={actions.handleEventUpdate}
+                                     onEventSeriesUpdate={actions.handleSeriesUpdate} 
+                                     onEventDelete={actions.handleEventDelete}
+                                     onChildrenDelete={actions.handleChildrenDelete}
+                                     onEventException={actions.handleEventException}
+                                     onClose={() => setExpandedItem({ type: null, obj: null })} 
+                                     existingEvent={expandedItem.obj} />
+                          </div>
+      }
     </div>
   )
 }
