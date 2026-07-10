@@ -309,9 +309,22 @@ button {
     margin-top: 0vh;
 }
 
+.time-row {
+    display: flex;
+    gap: 4vw;
+}
+
 .time-input {
-    height: 6vh;
-    width: 30%;
+    width: 4vw;
+}
+
+.reminder-row {
+    display: flex;
+    gap: 2vw;
+}
+
+.reminder-input {
+    width: 2vw;
 }
 
 .task-item-container {

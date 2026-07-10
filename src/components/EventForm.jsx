@@ -28,7 +28,8 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
   const [recRuleEndDate, setRecRuleEndDate] = useState("")
   const [recRuleCustom, setRecRuleCustom] = useState([dayOfWeek])
 
-  const [reminderMinutes, setReminderMinutes] = useState(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
+  const [reminderMinutes, setReminderMinutes] = useState(existingEvent.eventID ? String(existingEvent.reminderMinutes % 60).padStart(2, "0") : "00")
+  const [reminderHours, setReminderHours] = useState(existingEvent.eventID ? String(Math.floor(existingEvent.reminderMinutes / 60)) : "0")
   const [alarm, setAlarm] = useState(existingEvent.eventID ? existingEvent.alarm : 0)
   const [color, setColor] = useState(existingEvent.eventID ? existingEvent.color : "#4e7adf")
 
@@ -63,7 +64,8 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
       setRecRuleCustom([dayOfWeek])
     }
 
-    setReminderMinutes(existingEvent.eventID ? existingEvent.reminderMinutes : 0)
+    setReminderMinutes(existingEvent.eventID ? String(existingEvent.reminderMinutes % 60).padStart(2, "0") : "00")
+    setReminderHours(existingEvent.eventID ? String(Math.floor(existingEvent.reminderMinutes / 60)) : "0")
     setAlarm(existingEvent.eventID ? existingEvent.alarm : 0)
     setColor(existingEvent.eventID ? existingEvent.color : "#4e7adf")
   }, [existingEvent])
@@ -104,7 +106,7 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     return recRule
   }
 
-  function addNewParent(finalTitle, start, end, recRule) {
+  function addNewParent(finalTitle, start, end, recRule, reminderTime) {
     // Remove parent end date if there is one
     let newRule = existingEvent.recurrenceRule
     if (newRule.includes("UNTIL")) {
@@ -127,8 +129,8 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
     
     // Create a new parent
     onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
-                   endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", reminderMinutes, 
-                   alarm, color})
+                   endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", 
+                   reminderMinutes : reminderTime, alarm, color})
   }
 
   function handleSubmit(opp) {
@@ -148,10 +150,12 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
 
     const recRule = generateRecurrenceRule()
 
+    const reminderTime = parseInt(reminderHours) * 60 + parseInt(reminderMinutes)
+
     if (opp === "Create") {
       onEventCreate({calendarID, type : currentItem, title : finalTitle, description, location, startDateTime : start, 
-                     endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", reminderMinutes, 
-                     alarm, color})
+                     endDateTime : end, allDay, recurrenceRule : recRule, originalStartDateTime : "", 
+                     reminderMinutes : reminderTime, alarm, color})
       setTitle("")
       setDescription("")
       setLocation("")
@@ -161,19 +165,20 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
         if (updateSeriesRule === "This" && !existingEvent.parentEventID) {
           onEventCreate({parentEventID : existingEvent.eventID, calendarID, type : currentItem, title : finalTitle, 
                          description, location, startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule,
-                         originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString(), reminderMinutes, alarm, color})
+                         originalStartDateTime : dayjs(existingEvent.startDateTime).toISOString(), 
+                         reminderMinutes : reminderTime, alarm, color})
         } else if (updateSeriesRule === "Following") {
-          addNewParent(finalTitle, start, end, recurrenceRule)
+          addNewParent(finalTitle, start, end, recurrenceRule, reminderTime)
         } else if (updateSeriesRule === "All") {
           onEventSeriesUpdate({eventID: existingEvent.parentEventID ?? existingEvent.eventID, calendarID, 
                                type : existingEvent.type, title : finalTitle, description, location, 
                                startDateTime : start, endDateTime : end, allDay, recurrenceRule : recRule, 
-                               reminderMinutes, alarm, color})
+                               reminderMinutes : reminderTime, alarm, color})
         }
       } else {
         onEventUpdate({eventID: existingEvent.eventID, calendarID, type : existingEvent.type, title : finalTitle, 
                        description, location, startDateTime : start, endDateTime : end, allDay, 
-                       recurrenceRule : recRule, reminderMinutes, alarm, color})
+                       recurrenceRule : recRule, reminderMinutes : reminderTime, alarm, color})
       }
       onClose()
     } else if (opp === "Delete") {
@@ -226,18 +231,23 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
                             DD : {mask : IMask.MaskedRange, from : 1, to : 31},
                             YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
                   value={date} onAccept={(value) => setDate(value)} />
-      { allDay === 0 && (
-        <IMaskInput mask="00:00" placeholder="HH:MM" 
-                    blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
-                            MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
-                    value={startTime} onAccept={(value) => setStartTime(value)} />
-      ) }
-      { currentItem === "Event" && allDay === 0 && 
-        <IMaskInput mask="00:00" placeholder="HH:MM" 
-                    blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
-                            MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
-                    value={endTime} onAccept={(value) => setEndTime(value)} />
-      }
+      <div className="time-row">
+        { allDay === 0 && (
+          <IMaskInput className="time-input"
+                      mask="00:00" placeholder="HH:MM" 
+                      blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                              MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                      value={startTime} onAccept={(value) => setStartTime(value)} />
+        ) }
+        { currentItem === "Event" && allDay === 0 && 
+          <IMaskInput className="time-input" 
+                      mask="00:00" placeholder="HH:MM" 
+                      blocks={{HH : {mask : IMask.MaskedRange, from : 0, to: 23}, 
+                              MM : {mask : IMask.MaskedRange, from : 0, to : 59}}}
+                      value={endTime} onAccept={(value) => setEndTime(value)} />
+        } 
+      </div>
+
       <div>
         <input type="checkbox" checked={allDay} onChange={() => setAllDay(allDay === 1 ? 0 : 1)}/>
       </div>
@@ -253,8 +263,8 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
       { recRuleDropdown !== "NONE" &&
         <IMaskInput mask="00/00/0000" placeholder="MM/DD/YYYY" 
                   blocks={{MM : {mask : IMask.MaskedRange, from : 1, to: 12}, 
-                            DD : {mask : IMask.MaskedRange, from : 1, to : 31},
-                            YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
+                           DD : {mask : IMask.MaskedRange, from : 1, to : 31},
+                           YYYY : {mask : IMask.MaskedRange, from : 1900, to : 2999}}}
                   value={recRuleEndDate} onAccept={(value) => setRecRuleEndDate(value)} />
       }
       { recRuleDropdown === "FREQ=WEEKLY;BYDAY" &&
@@ -283,15 +293,24 @@ export default function EventForm({ currentItem, onEventCreate, onEventUpdate, o
         </div>
       }
 
-      <input className="title-input" type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
+      <input type="text" placeholder="Add Location" value={location} onChange={(e) => setLocation(e.target.value)} />
 
-      <div className="notif-btn-row">
-        <button className="win-btn" onClick={() => setReminderMinutes(10)}>10</button>
-        <button className="win-btn" onClick={() => setReminderMinutes(30)}>30</button>
-        <button className="win-btn" onClick={() => setReminderMinutes(60)}>1</button>
+      <div className="reminder-row">
+        <IMaskInput className="reminder-input" 
+                    mask="h"
+                    placeholder="h"
+                    blocks={{h : {mask : IMask.MaskedRange, from : 0, to : 999}}}
+                    value={reminderHours}
+                    onAccept={(value) => setReminderHours(value)}/>
+        <IMaskInput className="reminder-input" 
+                    mask="mm"
+                    placeholder="mm"
+                    blocks={{mm : {mask : IMask.MaskedRange, from : 0, to : 99}}}
+                    value={reminderMinutes}
+                    onAccept={(value) => value.length === 1 && parseInt(value) > 5 ? setReminderMinutes("0" + value) : setReminderMinutes(value)}/>
       </div>
-      <div className="notif-btn-row">
-        <button className="win-btn" onClick={() => setAlarm(1)}>Y</button>
+      <div>
+        <input type="checkbox" checked={alarm === 1} onChange={() => setAlarm(alarm === 1 ? 0 : 1)}/>
       </div>
       Color:
       <div className="color-btn-row">
