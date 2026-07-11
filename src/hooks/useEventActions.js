@@ -1,19 +1,32 @@
 import dayjs from "dayjs"
 
 export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, loadWeekTasks, loadNotes) {
+  async function reloadWeekEvents(date) {
+    await loadWeekEvents(dayjs(date).startOf("week"), false, true)
+    await loadWeekEvents(dayjs(date).startOf("week").add(1, "week"))
+    await loadWeekEvents(dayjs(date).startOf("week").subtract(1, "week"))
+  }
+  async function reloadWeekTasks(date) {
+    await loadWeekTasks(dayjs(date).startOf("week"), false, true)
+    await loadWeekTasks(dayjs(date).startOf("week").add(1, "week"))
+    await loadWeekTasks(dayjs(date).startOf("week").add(2, "week"))
+    await loadWeekTasks(dayjs(date).startOf("week").subtract(1, "week"))
+  }
+
   // Event Handlers
   async function handleEventCreate(event) {
     const newEvent = await window.planner.createEvent(event)
     const date = dayjs(event.startDateTime).format("YYYY-MM-DD")
+
     if (event.type === "Event") {
       if (!!event.recurrenceRule && !event.parentEventID) {
-        await loadWeekEvents()
+        await reloadWeekEvents(date)
       } else {
         await loadEvents(date)
       }
     } else {
       if (!!event.recurrenceRule && !event.parentEventID) {
-        await loadWeekTasks()
+        await reloadWeekTasks(date)
       } else {
         await loadTasks(date)
       }
@@ -23,16 +36,16 @@ export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, l
   async function handleEventUpdate(updatedEvent) {
     const result = await window.planner.updateEvent(updatedEvent.eventID, updatedEvent)
     const date = dayjs(updatedEvent.startDateTime).format("YYYY-MM-DD")
-    console.log("UPDATED", updatedEvent)
+
     if (updatedEvent.type === "Event") {
       if (!!updatedEvent.recurrenceRule && !updatedEvent.parentEventID) {
-        await loadWeekEvents()
+        await reloadWeekEvents(date)
       } else {
         await loadEvents(date)
       }
     } else {
       if (!!updatedEvent.recurrenceRule && !updatedEvent.parentEventID) {
-        await loadWeekTasks()
+        await reloadWeekTasks(date)
       } else {
         await loadTasks(date)
       }
@@ -60,13 +73,13 @@ export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, l
     const date = dayjs(event.startDateTime).format("YYYY-MM-DD")
     if (event.type === "Event") {
       if (!!event.recurrenceRule && !event.parentEventID) {
-        await loadWeekEvents()
+        await reloadWeekEvents(date)
       } else {
         await loadEvents(date)
       }
     } else {
       if (!!event.recurrenceRule && !event.parentEventID) {
-        await loadWeekTasks()
+        await reloadWeekTasks(date)
       } else {
         await loadTasks(date)
       }

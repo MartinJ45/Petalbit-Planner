@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import WeekView from "./components/WeekView.jsx"
 import DayView from "./components/DayView.jsx"
 import EventForm from "./components/EventForm.jsx"
+import WinButtonRow from "./components/WinButtonRow.jsx"
 import useEventActions from "./hooks/useEventActions.js"
 import useEvents from "./hooks/useEvents.js"
 import dayjs from "dayjs"
@@ -15,13 +16,32 @@ export default function App() {
                                           })
   const startOfWeek = selectedDate.startOf("week")
 
-  const { weekEvents, loadEvents, loadWeekEvents, 
-          weekTasks, loadTasks, loadWeekTasks, 
-          weekNotes, loadNote } = useEvents(startOfWeek)
+  const { weekEvents, loadEvents, loadWeekEvents, unloadWeekEvents, 
+          weekTasks, loadTasks, loadWeekTasks, unloadWeekTasks, 
+          weekNotes, loadNote, loadWeekNotes } = useEvents(startOfWeek)
   
   const actions = useEventActions(loadEvents, loadWeekEvents, loadTasks, loadWeekTasks, loadNote)
 
   const position = view === "day" ? "right" : (expandedItem.obj && dayjs(expandedItem.obj.startDateTime).day() < 4 ? "right" : "left")
+
+  useEffect(() => {
+    unloadWeekEvents(startOfWeek.subtract(2, "week"))
+    loadWeekEvents(startOfWeek.subtract(1, "week"), true)
+    loadWeekEvents(startOfWeek, true)
+    loadWeekEvents(startOfWeek.add(1, "week"), true)
+    unloadWeekEvents(startOfWeek.add(2, "week"))
+
+    unloadWeekTasks(startOfWeek.subtract(2, "week"))
+    loadWeekTasks(startOfWeek.subtract(1, "week"), true)
+    loadWeekTasks(startOfWeek, true)
+    loadWeekTasks(startOfWeek.add(1, "week"), true)
+    // This second week is loaded into cache so the user doesn't see "Upcoming Tasks" get loaded in real time
+    // whenever they switch weeks
+    loadWeekTasks(startOfWeek.add(2, "week"), true)
+    unloadWeekTasks(startOfWeek.add(3, "week"))
+
+    loadWeekNotes(startOfWeek)
+  }, [startOfWeek.format("YYYY-MM-DD")])
 
   if (!localStorage.getItem("selectedCalendarID")) {
     localStorage.setItem("selectedCalendarID", "1")
@@ -61,6 +81,7 @@ export default function App() {
                                      existingEvent={expandedItem.obj} />
                           </div>
       }
+      <WinButtonRow />
     </div>
   )
 }

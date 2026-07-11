@@ -2,7 +2,6 @@ import useTheme from "../assets"
 import EventForm from "./EventForm.jsx"
 import TaskList from "./TaskList.jsx"
 import DayColumn from "./DayColumn.jsx"
-import WinButtonRow from "./WinButtonRow.jsx"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
 import { useEffect, useRef } from "react"
@@ -95,7 +94,6 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
         </div>
       </div>
       <div className="page">
-        <WinButtonRow />
       </div>
     </div>
   )

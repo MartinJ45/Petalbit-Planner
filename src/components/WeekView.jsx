@@ -1,6 +1,6 @@
 import DayColumn from "./DayColumn.jsx"
-import WinButtonRow from "./WinButtonRow.jsx"
 import TaskList from "./TaskList.jsx"
+import MonthCalendar from "./MonthCalendar.jsx"
 import dayjs from "dayjs"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
@@ -13,18 +13,26 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
     const newStartOfWeek = startOfWeek.add(1, "week")
     onDateChange(newStartOfWeek)
   }
-  function handleToday() {
-    const newStartOfWeek = dayjs().startOf("week")
+  function handleSetWeek(date) {
+    const newStartOfWeek = date.startOf("week")
     onDateChange(newStartOfWeek)
   }
 
   const days = Array.from({ length: 7 }, (_, i) => {
     return startOfWeek.add(i, "day")
   })
+  const nextWeekDays = Array.from({ length: 7 }, (_, i) => {
+    return startOfWeek.add(1, "week").add(i, "day").format("YYYY-MM-DD")
+  })
+
   const weekAllDayEvents = Object.fromEntries(Object.entries(weekEvents).map(([key, events]) => [key, events.filter((event) => event.allDay === 1)]))
+  const nextWeekTasks = Object.fromEntries(Object.entries(weekTasks).filter(([key, tasks]) => nextWeekDays.includes(key)))
+  console.log(nextWeekTasks)
 
   const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
   const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
+  const [startOfMonth, setStartOfMonth] = useState(startOfWeek.startOf("month"))
+  const [openDropdown, setOpenDropdown] = useState(false)
 
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
@@ -69,7 +77,7 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
                 startOfWeekYear === endOfWeekYear ? `${startOfWeekMonth} - ${endOfWeekMonth} ${startOfWeekYear}` 
                 : `${startOfWeekMonth} ${startOfWeekYear} - ${endOfWeekMonth} ${endOfWeekYear}` }
             </p>
-            <button onClick={() => handleToday()}>Today</button>
+            <button onClick={() => handleSetWeek(dayjs())}>Today</button>
             <button className="next-week-btn" onClick={() => handleNextWeek()}>&gt;</button>
           </div>
 
@@ -113,7 +121,37 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
         </div>
 
         <div className="week-sidebar">
-          <WinButtonRow />
+          <MonthCalendar startOfMonth={startOfMonth} setStartOfMonth={setStartOfMonth} setWeek={handleSetWeek}/>
+
+          <div className="create-dropdown">
+            <button className="create-btn" onClick={() => setOpenDropdown(!openDropdown)}>
+              Create
+            </button>
+
+            { openDropdown && (
+              <div className="dropdown-menu">
+                <button className="create-btn" onClick={() => {setOpenDropdown(!openDropdown);
+                  onItemExpand({type: "Event", obj : {startDateTime : dayjs().startOf("hour").add(1, "hour") }})
+                }}>
+                  Event
+                </button>
+                <button className="create-btn" onClick={() => {setOpenDropdown(!openDropdown);
+                  onItemExpand({type: "Task", obj : {startDateTime : dayjs().startOf("day").add(1, "day").subtract(1, "minute") }})
+                }}>
+                  Task
+                </button>
+              </div>
+            ) }
+          </div>
+
+          <div className="upcoming-tasks">
+            <p>Upcoming Tasks</p>
+            {Object.entries(nextWeekTasks).map(([day, tasks]) => tasks.map((task) => (
+              <div>
+                - {task.title}
+              </div>
+            )))}
+          </div>
         </div>
       </div>
     </div>

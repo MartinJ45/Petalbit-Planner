@@ -6,10 +6,6 @@ export default function useEvents(startOfWeek) {
   const [weekTasks, setWeekTasks] = useState({})
   const [weekNotes, setWeekNotes] = useState({})
 
-  const days = Array.from({ length: 7 }, (_, i) => {
-    return startOfWeek.add(i, "day")
-  })
-
   function filterParentEvents(events) {
     if (!events) return
     const eventMap = new Map()
@@ -20,8 +16,10 @@ export default function useEvents(startOfWeek) {
     return Array.from(eventMap.values())
   }
 
-  async function loadEvents(date) {
+  async function loadEvents(date, skipIfLoaded=false) {
     const formattedDate = dayjs(date).format("YYYY-MM-DD")
+    if (skipIfLoaded && formattedDate in weekEvents) return
+
     const todayEvents = await window.planner.getEventsByDate(formattedDate)
     const recurringEvents = await window.planner.getRecurringEvents(formattedDate, "Event")
     
@@ -34,8 +32,10 @@ export default function useEvents(startOfWeek) {
     setWeekEvents(prev => ({...prev, [formattedDate] : result}))
   }
 
-  async function loadTasks(date) {
+  async function loadTasks(date, skipIfLoaded=false) {
     const formattedDate = dayjs(date).format("YYYY-MM-DD")
+    if (skipIfLoaded && formattedDate in weekTasks) return
+
     const todayTasks = await window.planner.getTasksByDate(formattedDate)
     const recurringTasks = await window.planner.getRecurringEvents(formattedDate, "Task")
 
@@ -54,29 +54,64 @@ export default function useEvents(startOfWeek) {
     setWeekNotes(prev => ({...prev, [formattedDate] : result}))
   }
 
-  async function loadWeekEvents() {
+  async function loadWeekEvents(startOfWeek, skipIfLoaded=false, refresh=false) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      return startOfWeek.add(i, "day")
+    })
+    if (refresh) setWeekEvents({})
     for (const day of days) {
-      loadEvents(day)
+      loadEvents(day, skipIfLoaded)
     }
   }
 
-  async function loadWeekTasks() {
+  async function unloadWeekEvents(startOfWeek) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      return startOfWeek.add(i, "day")
+    })
+    
+    setWeekEvents(prev => {
+      const next = {...prev}
+      for (const day of days) {
+        delete next[day]
+      }
+      return next
+    })
+  }
+
+  async function loadWeekTasks(startOfWeek, skipIfLoaded=false, refresh=false) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      return startOfWeek.add(i, "day")
+    })
+    if (refresh) setWeekTasks({})
     for (const day of days) {
-      loadTasks(day)
+      loadTasks(day, skipIfLoaded)
     }
   }
 
-  async function loadWeekNotes() {
+  async function unloadWeekTasks(startOfWeek) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      return startOfWeek.add(i, "day").format("YYYY-MM-DD")
+    })
+
+    setWeekTasks(prev => {
+      const next = {...prev}
+      for (const day of days) {
+        delete next[day]
+      }
+      return next
+    })
+  }
+
+  async function loadWeekNotes(startOfWeek) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      return startOfWeek.add(i, "day")
+    })
     for (const day of days) {
       loadNote(day)
     }
   }
 
-  useEffect(() => {
-    loadWeekEvents()
-    loadWeekTasks()
-    loadWeekNotes()
-  }, [dayjs(startOfWeek).format("YYYY-MM-DD")])
-
-  return { weekEvents, loadEvents, loadWeekEvents, weekTasks, loadTasks, loadWeekTasks, weekNotes, loadNote }
+  return { weekEvents, loadEvents, loadWeekEvents, unloadWeekEvents, 
+           weekTasks, loadTasks, loadWeekTasks, unloadWeekTasks, 
+           weekNotes, loadNote, loadWeekNotes }
 }

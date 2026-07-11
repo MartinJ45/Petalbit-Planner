@@ -43,6 +43,7 @@ button {
     border: 1px solid black;
     display: flex;
     flex-direction: row;
+    /* gap: 1vw; */
 }
 
 .week-grid {
@@ -51,13 +52,65 @@ button {
     grid-template-rows: 8vh 1fr;
     flex: 7;
     margin-left: 1vw;
-    margin-right: 1vw;
-    margin-bottom: 8vh;
+    margin-bottom: 1vh;
     overflow: hidden;
 }
 
 .week-sidebar {
+    display: flex;
+    background-color: aquamarine;
     flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: 8vh;
+    margin-left: 1vw;
+    margin-right: 1vw;
+    margin-bottom: 1vh;
+}
+
+.month-calendar {
+    background-color: plum;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 1vh;
+}
+
+.month-calendar-header {
+    display: flex;
+}
+
+.month-calendar-arrow {
+    width: 1vw;
+}
+
+.month-calendar-week {
+    display: flex;
+    cursor: pointer;
+}
+
+.month-calendar-week:hover {
+    background-color: pink;
+}
+
+.month-calendar-day {
+    width: 2vw;
+    text-align: center;
+}
+
+.create-dropdown {
+    width: 100%;
+}
+
+.create-btn {
+    height: 6vh;
+    width: 100%;
+}
+
+.upcoming-tasks {
+    background-color: antiquewhite;
+    display: flex;
+    flex-direction: column;
+    margin-top: 1vh;
+    height: 100%;
 }
 
 .week-header {
