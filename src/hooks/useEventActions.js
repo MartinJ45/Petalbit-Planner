@@ -94,6 +94,14 @@ export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, l
     }
   }
 
+  async function handleTaskChange(task, date) {
+    if (!!task.recurrenceRule && !task.parentEventID) {
+      await handleTaskComplete({ eventID : task.eventID, completedDateTime : dayjs(date).hour(dayjs(task.startDateTime).hour()).minute(dayjs(task.startDateTime).minute()).toISOString() }, task.isComplete === 1 ? 0 : 1)
+    } else {
+      await handleEventUpdate({ ...task, isComplete: task.isComplete === 1 ? 0 : 1 })
+    }
+  }
+
   async function handleTaskComplete(completion, isComplete) {
     const date = dayjs(completion.completedDateTime).format("YYYY-MM-DD")
     if (isComplete === 1) {
@@ -125,6 +133,6 @@ export default function useEventActions(loadEvents, loadWeekEvents, loadTasks, l
     loadNotes(date)
   }
 
-  return { handleEventCreate, handleEventUpdate, handleSeriesUpdate, handleTaskComplete, handleNoteChange, 
+  return { handleEventCreate, handleEventUpdate, handleSeriesUpdate, handleTaskChange, handleNoteChange, 
            handleEventDelete, handleChildrenDelete, handleEventException }
 }

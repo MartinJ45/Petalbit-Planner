@@ -60,7 +60,13 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
             ) }
             <div className="schedule" ref={scrollRef}>
               <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
-              <DayColumn date={date} events={events} onViewChange={onViewChange} onDateChange={onDateChange} 
+              <DayColumn date={date} 
+                         events={events} 
+                         tasks={tasks}
+                         actions={actions} 
+                         view={"day"} 
+                         onViewChange={onViewChange} 
+                         onDateChange={onDateChange} 
                          onItemExpand={onItemExpand} />
             </div>
           </div>
@@ -70,8 +76,11 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
               {/* <img src={assets.test} className="testing" /> */}
               <div className="ToDo-container">
                 <p>To Do</p>
-                <TaskList date={date} tasks={tasks} onItemExpand={onItemExpand} onEventUpdate={actions.handleEventUpdate} 
-                          onTaskComplete={actions.handleTaskComplete} className="-big"/>
+                <TaskList date={date} 
+                          tasks={tasks} 
+                          actions={actions}
+                          onItemExpand={onItemExpand} 
+                          className="-big"/>
                 <button className="add-task-btn" 
                         onClick={() => onItemExpand({ 
                                             type: "Task", 

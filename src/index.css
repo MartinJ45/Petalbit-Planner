@@ -138,6 +138,7 @@ button {
     flex: 1;
     border-right: 1px solid darkgreen;
     background-color: lightgreen;
+    min-width: 0;
 }
 
 .day-headers-row {
@@ -145,6 +146,7 @@ button {
     grid-template-columns: repeat(7, 1fr);
     grid-column: 1 / -1;
     padding-right: 1vw;
+    padding-left: 4vw;
     height: 4vh;
     /* overflow-y: auto; */
 }
@@ -154,6 +156,7 @@ button {
     grid-template-columns: repeat(7, 1fr);
     grid-column: 1 / -1;
     padding-right: 1vw;
+    padding-left: 4vw;
     max-height: 20vh;
     overflow-y: auto;
     scrollbar-width: none;
@@ -166,7 +169,6 @@ button {
 .day-header {
     background-color: lightseagreen;
     padding: 1vh;
-    /* height: 4vh; */
     text-align: center;
     cursor: pointer;
     position: sticky;
@@ -176,7 +178,7 @@ button {
 .week-events {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: 4vw repeat(7, 1fr);
     overflow-y: auto;
     position: relative;
 }
@@ -192,13 +194,46 @@ button {
 }
 
 .week-events::-webkit-scrollbar {
-    /* width: 1vw; */
 }
 
 .time-block {
     display: flex;
     gap: 5%;
-    height: 4vh;
+    height: 2vh;
+}
+
+.event-title {
+}
+
+.event-title p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.event-block {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+.dayview-time {
+    flex: 0 0 auto;
+    width: 4vw;
+}
+
+.weekview-time {
+    height: 2vh;
+}
+
+.task-dropdown {
+    min-height: 1vh;
+    cursor: pointer;
+    user-select: none;
+}
+
+.task-dropdown-hidden {
+    display: flex;
 }
 
 .win-btn-row {

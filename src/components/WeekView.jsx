@@ -18,6 +18,7 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
     onDateChange(newStartOfWeek)
   }
 
+  const timeBlocks = Array.from({ length: 96 }, (_, i) => i)
   const days = Array.from({ length: 7 }, (_, i) => {
     return startOfWeek.add(i, "day")
   })
@@ -27,7 +28,6 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
 
   const weekAllDayEvents = Object.fromEntries(Object.entries(weekEvents).map(([key, events]) => [key, events.filter((event) => event.allDay === 1)]))
   const nextWeekTasks = Object.fromEntries(Object.entries(weekTasks).filter(([key, tasks]) => nextWeekDays.includes(key)))
-  console.log(nextWeekTasks)
 
   const [startOfWeekMonth, startOfWeekYear] = startOfWeek.format("MMM YYYY").split(" ")
   const [endOfWeekMonth, endOfWeekYear] = startOfWeek.add(6, "day").format("MMM YYYY").split(" ")
@@ -100,24 +100,34 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
 
                 <TaskList date={day} 
                           tasks={weekTasks[day.format("YYYY-MM-DD")]} 
-                          onEventUpdate={actions.handleEventUpdate} 
-                          onTaskComplete={actions.handleTaskComplete}
+                          actions={actions} 
                           onItemExpand={onItemExpand} />
               </div>
             ))}
           </div>
-
+          
           <div className="week-events" ref={scrollRef}>
+            <div>
+              {timeBlocks.map((block) => (
+                <div className="weekview-time">
+                  {block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}
+                </div>
+              ))}
+            </div>
             <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
             {days.map((day) => (
               <DayColumn key={day.toString()} 
-                         date={day} 
-                         events={weekEvents[day.format("YYYY-MM-DD")]} 
-                         onViewChange={onViewChange} 
-                         onDateChange={onDateChange} 
-                         onItemExpand={onItemExpand}/>
+                        date={day} 
+                        events={weekEvents[day.format("YYYY-MM-DD")]} 
+                        tasks={weekTasks[day.format("YYYY-MM-DD")]}
+                        actions={actions}
+                        view={"week"}
+                        onViewChange={onViewChange} 
+                        onDateChange={onDateChange} 
+                        onItemExpand={onItemExpand}/>
             ))}
           </div>
+            
         </div>
 
         <div className="week-sidebar">
