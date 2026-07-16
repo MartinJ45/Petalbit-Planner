@@ -2,12 +2,15 @@ import { useState, useEffect } from "react"
 import WeekView from "./components/WeekView.jsx"
 import DayView from "./components/DayView.jsx"
 import EventForm from "./components/EventForm.jsx"
-import WinButtonRow from "./components/WinButtonRow.jsx"
 import useEventActions from "./hooks/useEventActions.js"
 import useEvents from "./hooks/useEvents.js"
 import dayjs from "dayjs"
+import useTheme from "./assets.js"
+import './index.css'
 
 export default function App() {
+  const { theme, toggleTheme, assets } = useTheme()
+
   const [view, setView] = useState("day")
   const [selectedDate, setSelectedDate] = useState(dayjs())
   const [expandedItem, setExpandedItem] = useState({
@@ -23,6 +26,16 @@ export default function App() {
   const actions = useEventActions(loadEvents, loadWeekEvents, loadTasks, loadWeekTasks, loadNote)
 
   const position = view === "day" ? "right" : (expandedItem.obj && dayjs(expandedItem.obj.startDateTime).day() < 4 ? "right" : "left")
+
+  useEffect(() => {
+    function updateScale() {
+      const scale = Math.min(window.innerWidth / 688, window.innerHeight / 484);
+      document.documentElement.style.setProperty('--scale', scale);
+    }
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, [])
 
   useEffect(() => {
     unloadWeekEvents(startOfWeek.subtract(2, "week"))
@@ -48,40 +61,51 @@ export default function App() {
   }
 
   return (
-    <div className="container">
-      <div className="draggable-area">
+    <div className="app">
+      <div className="canvas">
+        <img src={assets.base} className="main-background center" />
+        <div className="draggable-area">
 
-      </div>
-      {view === "day" && <DayView date={selectedDate} 
-                                  actions={actions}
-                                  events={weekEvents[selectedDate.format("YYYY-MM-DD")]}
-                                  tasks={weekTasks[selectedDate.format("YYYY-MM-DD")]}
-                                  note={weekNotes[selectedDate.format("YYYY-MM-DD")]}
-                                  onViewChange={setView} 
-                                  onDateChange={setSelectedDate} 
-                                  currentItem={expandedItem} 
-                                  onItemExpand={setExpandedItem} />}
-      {view === "week" && <WeekView startOfWeek={startOfWeek} 
+        </div>
+        {view === "day" && <DayView date={selectedDate} 
                                     actions={actions}
-                                    weekEvents={weekEvents}
-                                    weekTasks={weekTasks}
+                                    assets={assets}
+                                    events={weekEvents[selectedDate.format("YYYY-MM-DD")]}
+                                    tasks={weekTasks[selectedDate.format("YYYY-MM-DD")]}
+                                    note={weekNotes[selectedDate.format("YYYY-MM-DD")]}
                                     onViewChange={setView} 
-                                    onDateChange={setSelectedDate}
-                                    onItemExpand={setExpandedItem}  />}
-      { (expandedItem.type === "Event" || expandedItem.type === "Task") && 
-                          <div className={`task-form task-form-${position}`}>
-                            <EventForm currentItem={expandedItem.type}
-                                     onEventCreate={actions.handleEventCreate} 
-                                     onEventUpdate={actions.handleEventUpdate}
-                                     onEventSeriesUpdate={actions.handleSeriesUpdate} 
-                                     onEventDelete={actions.handleEventDelete}
-                                     onChildrenDelete={actions.handleChildrenDelete}
-                                     onEventException={actions.handleEventException}
-                                     onClose={() => setExpandedItem({ type: null, obj: null })} 
-                                     existingEvent={expandedItem.obj} />
-                          </div>
-      }
-      <WinButtonRow />
+                                    onDateChange={setSelectedDate} 
+                                    currentItem={expandedItem} 
+                                    onItemExpand={setExpandedItem} />}
+        {view === "week" && <WeekView startOfWeek={startOfWeek} 
+                                      actions={actions}
+                                      assets={assets}
+                                      weekEvents={weekEvents}
+                                      weekTasks={weekTasks}
+                                      onViewChange={setView} 
+                                      onDateChange={setSelectedDate}
+                                      onItemExpand={setExpandedItem}  />}
+        { (expandedItem.type === "Event" || expandedItem.type === "Task") && 
+                            <div className={`task-form task-form-${position}`}>
+                              <EventForm currentItem={expandedItem.type}
+                                        assets={assets}
+                                        onEventCreate={actions.handleEventCreate} 
+                                        onEventUpdate={actions.handleEventUpdate}
+                                        onEventSeriesUpdate={actions.handleSeriesUpdate} 
+                                        onEventDelete={actions.handleEventDelete}
+                                        onChildrenDelete={actions.handleChildrenDelete}
+                                        onEventException={actions.handleEventException}
+                                        onClose={() => setExpandedItem({ type: null, obj: null })} 
+                                        existingEvent={expandedItem.obj} />
+                            </div>
+        }
+        <div className="win-btn-row center">
+          <img src={assets.windowButtons.options} className="win-btn" onClick={() => window.planner.minimizeWindow()}/>
+          <img src={assets.windowButtons.fullscreen} className="win-btn" onClick={() => window.planner.minimizeWindow()}/>
+          <img src={assets.windowButtons.minimize} className="win-btn" onClick={() => window.planner.minimizeWindow()}/>
+          <img src={assets.windowButtons.close} className="win-btn" onClick={() => window.planner.closeWindow()}/>
+        </div>
+      </div>
     </div>
   )
 }

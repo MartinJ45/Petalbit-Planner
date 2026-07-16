@@ -8,13 +8,14 @@ import { useEffect, useRef } from "react"
 
 dayjs.extend(utc)
 
-export default function DayView({ date, actions, events, tasks, note, onViewChange, onDateChange, currentItem, onItemExpand }) {
-  const {theme, toggleTheme, assets} = useTheme()
-
+export default function DayView({ date, actions, assets, events, tasks, note, onViewChange, onDateChange, currentItem, onItemExpand }) {
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
+
+  const base = assets.dailyView.header.headerButtons.base
+  const cur = assets.dailyView.header.headerButtons.today
 
   let allDayEvents
   if (events) {
@@ -34,18 +35,65 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
     <div className="container">
       <div className="page">
         <div className="dayview-header">
-          <button className="day-nav-btn" onClick={() => { onViewChange("week"); onItemExpand({type: null, obj: null}); }}>&lt;</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week")); }}>S</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(1, "day")); }}>M</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(2, "day")); }}>T</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(3, "day")); }}>W</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(4, "day")); }}>T</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(5, "day")); }}>F</button>
-          <button className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(6, "day")); }}>S</button>
+          <img src={assets.dailyView.header.logo} className="logo center" />
 
-          <p>Date: {date.format("MM-DD-YYYY")}</p>
+          <div className="day-nav-buttons center">
+            <div className="day-nav-btn" onClick={() => { onViewChange("week"); onItemExpand({type: null, obj: null}); }}>
+              <img src={assets.dailyView.header.headerButtons.weekCalendar} className="day-nav-btn"/>
+            </div>
+            <div className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").subtract(1, "week")); }}>
+              <img src={assets.dailyView.header.headerButtons.prevWeek} />
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 0 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week")); }}/>
+              <p>S</p>
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 1 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(1, "day")); }}/>
+              <p>M</p>
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 2 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(2, "day")); }}/>
+              <p>T</p>
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 3 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(3, "day")); }}/>
+              <p>W</p>
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 4 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(4, "day")); }}/>
+              <p>T</p>
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 5 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(5, "day")); }}/>
+              <p>F</p>
+            </div>
+            <div className="day-nav-btn">
+              <img src={date.day() === 6 ? cur : base}
+                 onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(6, "day")); }}/>
+              <p>S</p>
+            </div>
+            <div className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(1, "week")); }}>
+              <img src={assets.dailyView.header.headerButtons.prevWeek} />
+            </div>
+          </div>
+
+          <div className="nameLine center">
+            <img src={assets.dailyView.header.nameLine} className="center" />
+            <p>Name: Bolita</p>
+          </div>
+          <div className="dateLine center">
+            <img src={assets.dailyView.header.dateLine} className="center" />
+            <p>Date: {date.format("MM-DD-YYYY")}</p>
+          </div>
         </div>
-        <div className="dayview-content">
+        <div className="dayview-content center">
           <div className="schedule-container">
             { allDayEvents.length > 0 && (
               <div className="all-day-events">
@@ -73,20 +121,21 @@ export default function DayView({ date, actions, events, tasks, note, onViewChan
           
           <div className="dayview-sidebar">
             <div className="ToDo">
-              {/* <img src={assets.test} className="testing" /> */}
+              <img src={assets.dailyView.todo.base} className="todo-base base"/>
               <div className="ToDo-container">
-                <p>To Do</p>
                 <TaskList date={date} 
                           tasks={tasks} 
                           actions={actions}
+                          assets={assets}
                           onItemExpand={onItemExpand} 
                           className="-big"/>
-                <button className="add-task-btn" 
-                        onClick={() => onItemExpand({ 
-                                            type: "Task", 
-                                            obj: { startDateTime : dayjs(date).hour(23).minute(59) } })}>
-                  &#43;
-                </button>
+              </div>
+              <div className="add-task-btn">
+                <img src={assets.dailyView.todo.addTaskBtn}
+                      onClick={() => onItemExpand({ 
+                                          type: "Task", 
+                                          obj: { startDateTime : dayjs(date).hour(23).minute(59) } })}/>
+                <p className="center">Add Task</p>
               </div>
             </div>
             <div className="Notes">

@@ -9,7 +9,7 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
-export default function EventForm({ currentItem, onEventCreate, onEventUpdate, onEventSeriesUpdate, onEventDelete, 
+export default function EventForm({ currentItem, assets, onEventCreate, onEventUpdate, onEventSeriesUpdate, onEventDelete, 
                                     onChildrenDelete, onEventException, onClose, existingEvent }) {
   const calendarID = 1
   const [title, setTitle] = useState(existingEvent.eventID ? existingEvent.title : "")

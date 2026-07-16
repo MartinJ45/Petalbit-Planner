@@ -4,7 +4,7 @@ import MonthCalendar from "./MonthCalendar.jsx"
 import dayjs from "dayjs"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
-export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, onViewChange, onDateChange, onItemExpand }) {
+export default function WeekView({ startOfWeek, actions, assets, weekEvents, weekTasks, onViewChange, onDateChange, onItemExpand }) {
   function handlePrevWeek() {
     const newStartOfWeek = startOfWeek.subtract(1, "week")
     onDateChange(newStartOfWeek)
@@ -101,6 +101,7 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
                 <TaskList date={day} 
                           tasks={weekTasks[day.format("YYYY-MM-DD")]} 
                           actions={actions} 
+                          assets={assets}
                           onItemExpand={onItemExpand} />
               </div>
             ))}
@@ -110,7 +111,7 @@ export default function WeekView({ startOfWeek, actions, weekEvents, weekTasks, 
             <div>
               {timeBlocks.map((block) => (
                 <div className="weekview-time">
-                  {block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}
+                  <p>{block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}</p>
                 </div>
               ))}
             </div>

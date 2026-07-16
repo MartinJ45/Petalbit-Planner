@@ -35,7 +35,7 @@ export default function DayColumn({ date, events, tasks, actions, view, onViewCh
           <div className="time-block">
             { view === "day" && (
               <div className="dayview-time">
-                {block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}
+                <p>{block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}</p>
               </div>
             ) }
             <div key={block} className="event-block" style={blockEvents.length > 0 && blockEvents[0].event.type === "Event" ? {backgroundColor: blockEvents[0].event.color,} : {}} 
@@ -43,7 +43,7 @@ export default function DayColumn({ date, events, tasks, actions, view, onViewCh
                                 onItemExpand({ type: "Event", obj: blockEvents.length > 0 && blockEvents[0].event.type === "Event" ? 
                                   { ...blockEvents[0].event, startDateTime : dayjs(date).hour(dayjs(blockEvents[0].event.startDateTime).hour()).minute(dayjs(blockEvents[0].event.startDateTime).minute()).toISOString()} : 
                                   {startDateTime : dayjs(date).hour(Math.floor(block / 4)).minute(Math.floor((block % 4) / 2) * 30) }})}>
-              {/* {block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""} */}
+              
               {blockEvents.length > 0 && blockEvents[0].event.title && blockEvents[0].isFirst 
                                       && blockEvents[0].event.type === "Event" && (
                 <div className="event-title">

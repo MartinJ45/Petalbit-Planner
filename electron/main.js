@@ -4,8 +4,8 @@ const { initDb, getDb } = require("../src/db/database")
 const { initNotifications } = require("./notifications")
 require("../electron/ipcHandlers")
 
-const WIDTH = 1136;
-const HEIGHT = 800;
+const WIDTH = 1045;
+const HEIGHT = 736;
 const STORAGE_KEY = "currentCalendarID"
 
 let win;
@@ -17,6 +17,7 @@ function createWindow() {
         frame: false,
         show: false,
         hasShadow: false,
+        transparent: true,
         webPreferences: {
             preload: path.join(__dirname, "preload.js"),
             contextIsolation: true,
