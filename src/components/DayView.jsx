@@ -4,7 +4,7 @@ import TaskList from "./TaskList.jsx"
 import DayColumn from "./DayColumn.jsx"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 dayjs.extend(utc)
 
@@ -25,11 +25,83 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
   }
 
   const scrollRef = useRef(null)
+  const noteRef = useRef(null)
+  const scrollbarRef = useRef(null)
+  const dragging = useRef(false)
+  const [thumbY, setThumbY] = useState(0)
+  const maxThumbTravel = 80
+  const dragOffset = useRef(0)
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = window.innerHeight * 0.04 * startScrollBlock
     }
   }, [])
+
+  useEffect(() => {
+    function onMove(e) {
+      if (!dragging.current) return
+      const bar = scrollbarRef.current
+      if (!bar) return
+      const rect = bar.getBoundingClientRect()
+
+      let y = e.clientY - rect.top - dragOffset.current
+      y = Math.max(0, Math.min(y, maxThumbTravel)) // clamp both ends
+      setThumbY(y)
+
+      const note = noteRef.current
+      const percent = y / maxThumbTravel
+      note.scrollTop = percent * (note.scrollHeight - note.clientHeight)
+    }
+
+    function stopDrag() {
+      dragging.current = false
+    }
+
+    window.addEventListener("mousemove", onMove)
+    window.addEventListener("mouseup", stopDrag)
+
+    return () => {
+      window.removeEventListener("mousemove", onMove)
+      window.removeEventListener("mouseup", stopDrag)
+    }
+  }, [])
+
+  function handleScroll() {
+    const note = noteRef.current
+    const maxScroll = note.scrollHeight - note.clientHeight
+
+    if (maxScroll <= 0) {
+      setThumbY(0)
+      return
+    }
+
+    const percent = note.scrollTop / maxScroll
+    setThumbY(percent * maxThumbTravel) // convert percent back to pixels
+  }
+
+  function handleTrackClick(e) {
+    if (e.target.classList.contains("thumb")) {
+      return
+    }
+    const bar = e.currentTarget
+    const rect = bar.getBoundingClientRect()
+
+    let y = e.clientY - rect.top
+    y = Math.max(0, Math.min(y, maxThumbTravel))
+    setThumbY(y)
+
+    const note = noteRef.current
+    note.scrollTop = (y / maxThumbTravel) * (note.scrollHeight - note.clientHeight)
+  }
+
+  function startDragging(e) {
+    dragging.current = true
+    e.preventDefault()
+    e.stopPropagation()
+
+    const thumbRect = e.currentTarget.getBoundingClientRect()
+    dragOffset.current = e.clientY - thumbRect.top
+  }
 
   return (
     <div className="container">
@@ -120,9 +192,9 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
           </div>
           
           <div className="dayview-sidebar">
-            <div className="ToDo">
+            <div className="daily-view-box">
               <img src={assets.dailyView.todo.base} className="todo-base base"/>
-              <div className="ToDo-container">
+              <div className="daily-view-container">
                 <TaskList date={date} 
                           tasks={tasks} 
                           actions={actions}
@@ -138,13 +210,18 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
                 <p className="center">Add Task</p>
               </div>
             </div>
-            <div className="Notes">
-              <div className="Notes-container">
-                <p>Notes</p>
-                <div className="note-container">
-                  <textarea className="note-item" placeholder="Add Note" value={note?.content ?? ""} 
-                            onChange={(e) => actions.handleNoteChange({...note, content : e.target.value, date : dayjs(date).format("YYYY-MM-DD")})} 
-                            />
+            <div className="daily-view-box">
+              <img src={assets.dailyView.notes.base} className="todo-base base"/>
+              <div className="daily-view-container">
+                <textarea className="note-item" placeholder="Add Note" value={note?.content ?? ""} spellCheck={false}
+                          onChange={(e) => actions.handleNoteChange({...note, content : e.target.value, date : dayjs(date).format("YYYY-MM-DD")})} 
+                          onScroll={handleScroll} ref={noteRef}
+                          />
+                <div className="scrollbar" onMouseDown={handleTrackClick} ref={scrollbarRef}>
+                  <img src={assets.dailyView.notes.scrollbar} draggable={false} />
+                  <img src={assets.dailyView.notes.scrollThumb} className="thumb" 
+                      style={{transform: `translateY(${thumbY}px)`}} draggable={false}
+                      onMouseDown={startDragging}/>
                 </div>
               </div>
             </div>

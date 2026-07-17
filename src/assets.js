@@ -213,7 +213,7 @@ const ASSETS = {
 
       notes: {
         base: baseDailyViewNotesBase,
-        scrollBar: baseDailyViewNotesScrollBar,
+        scrollbar: baseDailyViewNotesScrollBar,
         scrollThumb: baseDailyViewNotesScrollThumb,
       },
 
@@ -226,7 +226,7 @@ const ASSETS = {
           oneEvent: baseDailyViewScheduleAllDayEvents1Event,
           twoEvents: baseDailyViewScheduleAllDayEvents2Events,
           threeEvents: baseDailyViewScheduleAllDayEvents3Events,
-          scrollBar: baseDailyViewScheduleAllDayEventsScrollBar,
+          scrollbar: baseDailyViewScheduleAllDayEventsScrollBar,
         },
 
         event: {
@@ -244,7 +244,7 @@ const ASSETS = {
       todo: {
         addTaskBtn: baseDailyViewTodoAddTaskBtn,
         base: baseDailyViewTodoBase,
-        scrollBar: baseDailyViewTodoScrollBar,
+        scrollbar: baseDailyViewTodoScrollBar,
         scrollThumb: baseDailyViewTodoScrollThumb,
         taskCircle: baseDailyViewTodoTaskCircle,
         taskColor: baseDailyViewTodoTaskColor,
@@ -383,7 +383,7 @@ const ASSETS = {
 
       upcomingTasks: {
         base: baseWeeklyViewUpcomingTasksBase,
-        scrollBar: baseWeeklyViewUpcomingTasksScrollBar,
+        scrollbar: baseWeeklyViewUpcomingTasksScrollBar,
         scrollThumb: baseWeeklyViewUpcomingTasksScrollThumb,
         taskColor: baseWeeklyViewUpcomingTasksTaskColor,
       },

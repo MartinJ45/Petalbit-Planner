@@ -258,13 +258,13 @@ button {
     gap: 0.5vh;
 }
 
-.ToDo {
+.daily-view-box {
     overflow: hidden;
     height: 202px;
     position: relative;
 }
 
-.ToDo p {
+.daily-view-box p {
     color: #4a1137;
 }
 
@@ -272,7 +272,7 @@ button {
     position: absolute;
 }
 
-.ToDo-container, .Notes-container {
+.daily-view-container {
     display: flex;
     flex-direction: column;
     margin-left: 5px;
@@ -284,6 +284,55 @@ button {
     max-height: 155px;
     overflow-y: auto;
     gap: 8px;
+}
+
+.daily-view-container::-webkit-scrollbar {
+    display: none;
+}
+
+.note-item {
+    height: 172px;
+    width: 140px;
+    font-size: 7px;
+    font-family: "Aseprite", monospace;
+    background: transparent;
+    color: #483620;
+    caret-color: #483620;
+    border-style: none;
+    outline: none;
+    margin: 0;
+    padding: 0;
+    scrollbar-width: none;
+}
+
+.note-item::placeholder {
+    color: #84725a;
+}
+
+.note-item::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar {
+    position: absolute;
+    top: 14px;
+    left: 151px;
+    height: 181px;
+    width: 5px;
+}
+
+.thumb, .scrollbar img {
+    -webkit-user-drag: none;
+    -webkit-app-region: no-drag;
+    user-drag: none;
+    user-select: none;
+}
+
+.thumb {
+    position: absolute;
+    top: 9px;
+    left: 1px;
+    cursor: pointer;
 }
 
 .add-task-btn {
@@ -394,22 +443,6 @@ button {
 
 .task-item-big img {
     position: relative;
-}
-
-.Notes {
-    /* background-color: lightcyan; */
-    position: relative;
-    height: 202px;
-}
-
-.note-container {
-    display: flex;
-    margin-top: 0.5vh;
-    /* background-color: lightsteelblue; */
-}
-
-.note-item {
-    width: 100%;
 }
 
 /* Week View */
