@@ -82,6 +82,11 @@ import baseEventDetailsColorOptionsColorAddBtn from "../assets/base/Event Detail
 import baseEventDetailsColorOptionsColorBox from "../assets/base/Event Details/Color Options/color box.png"
 import baseEventDetailsColorOptionsColorBtn from "../assets/base/Event Details/Color Options/color btn.png"
 import baseEventDetailsColorOptionsColorSelected from "../assets/base/Event Details/Color Options/color selected.png"
+import baseEventDetailsColorOptionsColorWheel from "../assets/base/Event Details/Color Options/color wheel.png"
+import baseEventDetailsColorOptionsColorBtnOutline from "../assets/base/Event Details/Color Options/color btn outline.png"
+import baseEventDetailsColorOptionsDropdownBox from "../assets/base/Event Details/Color Options/dropdown box.png"
+import baseEventDetailsColorOptionsDropdownClose from "../assets/base/Event Details/Color Options/dropdown close.png"
+import baseEventDetailsColorOptionsDropdownOpen from "../assets/base/Event Details/Color Options/dropdown open.png"
 
 // Event Details/Custom Days Buttons
 import baseEventDetailsCustomDaysButtonsBase from "../assets/base/Event Details/Custom Days Buttons/base.png"
@@ -95,6 +100,7 @@ import baseEventDetailsIconsLocation from "../assets/base/Event Details/Icons/lo
 import baseEventDetailsIconsNotif from "../assets/base/Event Details/Icons/notif.png"
 import baseEventDetailsIconsRepeat from "../assets/base/Event Details/Icons/repeat.png"
 import baseEventDetailsIconsTime from "../assets/base/Event Details/Icons/time.png"
+import baseEventDetailsIconsCheck from "../assets/base/Event Details/Icons/check.png"
 
 // Event Details/Recurring Event Popup
 import baseEventDetailsRecurringEventPopupBase from "../assets/base/Event Details/Recurring Event Popup/base.png"
@@ -126,6 +132,11 @@ import baseTaskDetailsBoxesTitle from "../assets/base/Task Details/Boxes/title.p
 import baseTaskDetailsColorOptionsColorAddBtn from "../assets/base/Task Details/Color Options/color add btn.png"
 import baseTaskDetailsColorOptionsColorBox from "../assets/base/Task Details/Color Options/color box.png"
 import baseTaskDetailsColorOptionsColorSelected from "../assets/base/Task Details/Color Options/color selected.png"
+import baseTaskDetailsColorOptionsColorWheel from "../assets/base/Task Details/Color Options/color wheel.png"
+import baseTaskDetailsColorOptionsColorBtnOutline from "../assets/base/Task Details/Color Options/color btn outline.png"
+import baseTaskDetailsColorOptionsDropdownBox from "../assets/base/Task Details/Color Options/dropdown box.png"
+import baseTaskDetailsColorOptionsDropdownClose from "../assets/base/Task Details/Color Options/dropdown close.png"
+import baseTaskDetailsColorOptionsDropdownOpen from "../assets/base/Task Details/Color Options/dropdown open.png"
 
 // Task Details/Custom Days Buttons
 import baseTaskDetailsCustomDaysButtonsBase from "../assets/base/Task Details/Custom Days Buttons/base.png"
@@ -139,6 +150,7 @@ import baseTaskDetailsIconsDescription from "../assets/base/Task Details/Icons/d
 import baseTaskDetailsIconsLocation from "../assets/base/Task Details/Icons/location.png"
 import baseTaskDetailsIconsNotif from "../assets/base/Task Details/Icons/notif.png"
 import baseTaskDetailsIconsRepeat from "../assets/base/Task Details/Icons/repeat.png"
+import baseTaskDetailsIconsCheck from "../assets/base/Task Details/Icons/check.png"
 
 // Task Details/Recurring Event Popup
 import baseTaskDetailsRecurringEventPopupBase from "../assets/base/Task Details/Recurring Event Popup/base.png"
@@ -278,6 +290,11 @@ const ASSETS = {
         colorBox: baseEventDetailsColorOptionsColorBox,
         colorBtn: baseEventDetailsColorOptionsColorBtn,
         colorSelected: baseEventDetailsColorOptionsColorSelected,
+        colorWheel: baseEventDetailsColorOptionsColorWheel,
+        colorBtnOutline: baseEventDetailsColorOptionsColorBtnOutline,
+        dropdownBox: baseEventDetailsColorOptionsDropdownBox,
+        dropdownClose: baseEventDetailsColorOptionsDropdownClose,
+        dropdownOpen: baseEventDetailsColorOptionsDropdownOpen,
       },
 
       customDaysButtons: {
@@ -293,6 +310,7 @@ const ASSETS = {
         notif: baseEventDetailsIconsNotif,
         repeat: baseEventDetailsIconsRepeat,
         time: baseEventDetailsIconsTime,
+        check: baseEventDetailsIconsCheck,
       },
 
       recurringEventPopup: {
@@ -327,7 +345,13 @@ const ASSETS = {
       colorOptions: {
         colorAddBtn: baseTaskDetailsColorOptionsColorAddBtn,
         colorBox: baseTaskDetailsColorOptionsColorBox,
+        colorBtn: baseEventDetailsColorOptionsColorBtn,
         colorSelected: baseTaskDetailsColorOptionsColorSelected,
+        colorWheel: baseTaskDetailsColorOptionsColorWheel,
+        colorBtnOutline: baseTaskDetailsColorOptionsColorBtnOutline,
+        dropdownBox: baseTaskDetailsColorOptionsDropdownBox,
+        dropdownClose: baseTaskDetailsColorOptionsDropdownClose,
+        dropdownOpen: baseTaskDetailsColorOptionsDropdownOpen,
       },
 
       customDaysButtons: {
@@ -336,13 +360,14 @@ const ASSETS = {
       },
 
       icons: {
-        clock: baseTaskDetailsIconsClock,
+        time: baseTaskDetailsIconsClock,
         colorPicker: baseTaskDetailsIconsColorPicker,
         date: baseTaskDetailsIconsDate,
         description: baseTaskDetailsIconsDescription,
         location: baseTaskDetailsIconsLocation,
         notif: baseTaskDetailsIconsNotif,
         repeat: baseTaskDetailsIconsRepeat,
+        check: baseTaskDetailsIconsCheck,
       },
 
       recurringEventPopup: {

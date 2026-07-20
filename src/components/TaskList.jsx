@@ -21,8 +21,6 @@ export default function TaskList({ date, tasks, actions, assets, onItemExpand, c
               </div>
             ) }
           </div>
-          {/* <input type="checkbox" checked={task.isComplete === 1} onChange={() => actions.handleTaskChange(task, date)}
-                 onClick={(e) => {e.stopPropagation()}} /> */}
           <p style={task.isComplete === 1 ? {color: "#905c7d"} : {}}>{task.title}</p>
         </div>
       ))}

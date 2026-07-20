@@ -86,18 +86,17 @@ export default function App() {
                                       onDateChange={setSelectedDate}
                                       onItemExpand={setExpandedItem}  />}
         { (expandedItem.type === "Event" || expandedItem.type === "Task") && 
-                            <div className={`task-form task-form-${position}`}>
-                              <EventForm currentItem={expandedItem.type}
-                                        assets={assets}
-                                        onEventCreate={actions.handleEventCreate} 
-                                        onEventUpdate={actions.handleEventUpdate}
-                                        onEventSeriesUpdate={actions.handleSeriesUpdate} 
-                                        onEventDelete={actions.handleEventDelete}
-                                        onChildrenDelete={actions.handleChildrenDelete}
-                                        onEventException={actions.handleEventException}
-                                        onClose={() => setExpandedItem({ type: null, obj: null })} 
-                                        existingEvent={expandedItem.obj} />
-                            </div>
+                            <EventForm currentItem={expandedItem.type}
+                                      position={position}
+                                      formAssets={expandedItem.type === "Event" ? assets.eventDetails : assets.taskDetails}
+                                      onEventCreate={actions.handleEventCreate} 
+                                      onEventUpdate={actions.handleEventUpdate}
+                                      onEventSeriesUpdate={actions.handleSeriesUpdate} 
+                                      onEventDelete={actions.handleEventDelete}
+                                      onChildrenDelete={actions.handleChildrenDelete}
+                                      onEventException={actions.handleEventException}
+                                      onClose={() => setExpandedItem({ type: null, obj: null })} 
+                                      existingEvent={expandedItem.obj} />
         }
         <div className="win-btn-row center">
           <img src={assets.windowButtons.options} className="win-btn" onClick={() => window.planner.minimizeWindow()}/>

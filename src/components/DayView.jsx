@@ -112,7 +112,7 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
               <p>S</p>
             </div>
             <div className="day-nav-btn" onClick={() => { onViewChange("day"); onDateChange(date.startOf("week").add(1, "week")); }}>
-              <img src={assets.dailyView.header.headerButtons.prevWeek} />
+              <img src={assets.dailyView.header.headerButtons.nextWeek} />
             </div>
           </div>
 

@@ -5,6 +5,14 @@
 
 :root {
     font-family: "Aseprite", monospace;
+    --event-color: #0b2a0a;
+    --event-color-light: #91a288;
+    --task-color: #4a1137;
+    --task-color-light: #905c7d;
+    --task-select-color: #ff9df3;
+    --note-color: #483620;
+    --note-color-light: #84725a;
+    --default-color: #4e7adf;
     --WIDTH: 688;
     --HEIGHT: 484;
 }
@@ -265,7 +273,7 @@ button {
 }
 
 .daily-view-box p {
-    color: #4a1137;
+    color: var(--task-color);
 }
 
 .todo-base {
@@ -296,8 +304,8 @@ button {
     font-size: 7px;
     font-family: "Aseprite", monospace;
     background: transparent;
-    color: #483620;
-    caret-color: #483620;
+    color: var(--note-color);
+    caret-color: var(--note-color);
     border-style: none;
     outline: none;
     margin: 0;
@@ -306,7 +314,7 @@ button {
 }
 
 .note-item::placeholder {
-    color: #84725a;
+    color: var(--note-color-light);
 }
 
 .note-item::-webkit-scrollbar {
@@ -372,7 +380,7 @@ button {
 .task-color {
     width: 3px;
     height: 8px;
-    background-color: #4e7adf;
+    background-color: var(--default-color);
 
     mask: url("/assets/base/Daily View/Todo/task color.png") no-repeat center;
     mask-size: contain;
@@ -386,7 +394,7 @@ button {
 .task-complete {
     width: 6px;
     height: 6px;
-    background-color: #4e7adf;
+    background-color: var(--default-color);
 
     mask: url("/assets/base/Daily View/Todo/task complete.png") no-repeat center;
     mask-size: contain;
@@ -404,7 +412,7 @@ button {
 .task-cross-off {
     width: 3px;
     height: 1px;
-    background-color: #4e7adf;
+    background-color: var(--default-color);
 
     mask: url("/assets/base/Daily View/Todo/task cross off.png") no-repeat center;
     mask-size: contain;
@@ -430,7 +438,7 @@ button {
 }
 
 .task-item-big:hover p {
-    color: #ff9df3;
+    color: var(--task-select-color);
 }
 
 .task-circle {
@@ -607,40 +615,205 @@ button {
     grid-template-rows: 1fr 1fr;
 }
 
-.testing {
-    position: absolute;
-    image-rendering: pixelated;
-    pointer-events: none;
-    user-select: none;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
+/* Event Form */
 
-.task-form {
+.form {
     position: absolute;
-    width: 37.5%;
-    height: 75%;
-    top: 10%;
-    /* background-color: lightyellow; */
-    /* padding: 2vh; */
-    /* border: 1px solid black; */
+    top: 49px;
+    width: 238px;
     z-index: 2;
 }
 
-.task-form-left {
+.form input {
+    background-color: transparent;
+    font-family: "Aseprite", monospace;
+    border: none;
+    outline: none;
+    font-size: 7px;
+}
+
+.form.Event input {
+    color: var(--event-color);
+    caret-color: var(--event-color);
+}
+
+.form.Event input::placeholder {
+    color: var(--event-color-light);
+}
+
+.form.Task input {
+    color: var(--task-color);
+    caret-color: var(--task-color);
+}
+
+.form.Task input::placeholder {
+    color: var(--task-color-light);
+}
+
+.Task p {
+    color: var(--task-color);
+}
+
+.Event p {
+    color: var(--event-color);
+}
+
+.form-left {
     left: 5%;
 }
 
-.task-form-right {
-    left: 55%;
+.form-right {
+    left: 403px;
+}
+
+.form-base {
+    position: absolute;
+    left: 119px;
+    top: 194px;
 }
 
 .form-content {
     display: flex;
     flex-direction: column;
-    /* gap: 1vh; */
-    /* padding: 2vh; */
+    margin-top: 17px;
+    margin-bottom: 12px;
+    margin-left: 20px;
+    margin-right: 20px;
+    gap: 5px;
+}
+
+.form .title-box {
+    padding: 5px;
+    padding-bottom: 0;
+    height: 18px;
+    width: 186px;
+    font-size: 12px;
+}
+
+.title-input img {
+    position: absolute;
+    z-index: -1;
+}
+
+.date-row, .time-row, .all-day-row, .location-row, .notif-row, .alarm-row, .color-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.color-btn-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.location-row {
+    margin-left: 2px;
+}
+
+.date-container, .start-time-container, .location-container, .notif-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1px;
+}
+
+.date-container img, .start-time-container img, .location-container img, .notif-container img {
+    position: absolute;
+    z-index: -1;
+}
+
+.date-box {
+    padding-top: 2px;
+    height: 7px;
+    width: 47px;
+}
+
+.time-input {
+    padding-top: 2px;
+    height: 7px;
+    width: 32px;
+}
+
+.all-day-checkbox, .alarm-checkbox {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.check {
+    position: absolute;
+    left: 2px;
+}
+
+.location-box {
+    width: 177px;
+}
+
+.reminder-input {
+    width: 9px;
+}
+
+.color-btn-row {
+    margin-left: 16px;
+}
+
+.color-box {
+    position: absolute;
+    z-index: -1;
+}
+
+.color-btn-container {
+    position: relative;
+    height: 20px;
+    width: 20px;
+    cursor: pointer;
+}
+
+.color-btn {
+    width: 14px;
+    height: 14px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Event Details/Color Options/color btn.png") no-repeat center;
+    mask-size: contain;
+
+    -webkit-mask: url("/assets/base/Event Details/Color Options/color btn.png") no-repeat center;
+    -webkit-mask-size: contain;
+
+    image-rendering: pixelated;
+
+    position: absolute;
+    top: 4px;
+    left: 4px;
+}
+
+.color-btn-outline, .color-btn-select {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+}
+
+.color-dropdown-container {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    right: 0;
+    cursor: pointer;
+}
+
+.color-dropdown {
+    position: absolute;
+    right: 0;
+}
+
+.color-dropdown-panel {
+    position: relative;
+}
+
+.color-dropdown-box {
+    position: absolute;
+    margin-top: -1px;
+    margin-left: 16px;
 }
 
 .recur-popup-cancel {
@@ -668,27 +841,4 @@ button {
 
 .recur-popup-btn {
     /* width: 6vw; */
-}
-
-.title-input {
-    /* height: 6vh; */
-    /* margin-top: 0vh; */
-}
-
-.time-row {
-    display: flex;
-    /* gap: 4vw; */
-}
-
-.time-input {
-    /* width: 4vw; */
-}
-
-.reminder-row {
-    display: flex;
-    /* gap: 2vw; */
-}
-
-.reminder-input {
-    /* width: 2vw; */
 }
