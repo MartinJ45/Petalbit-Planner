@@ -67,6 +67,7 @@ import baseEventDetailsDescriptionTop from "../assets/base/Event Details/descrip
 import baseEventDetailsRepeatDropdownClose from "../assets/base/Event Details/repeat dropdown close.png"
 import baseEventDetailsRepeatDropdownOpen from "../assets/base/Event Details/repeat dropdown open.png"
 import baseEventDetailsSubmitBtn from "../assets/base/Event Details/submit btn.png"
+import baseEventDetailsDeleteBtn from "../assets/base/Event Details/delete btn.png"
 
 // Event Details/Boxes
 import baseEventDetailsBoxesCheckbox from "../assets/base/Event Details/Boxes/checkbox.png"
@@ -118,6 +119,7 @@ import baseTaskDetailsDescriptionTop from "../assets/base/Task Details/descripti
 import baseTaskDetailsRepeatDropdownClose from "../assets/base/Task Details/repeat dropdown close.png"
 import baseTaskDetailsRepeatDropdownOpen from "../assets/base/Task Details/repeat dropdown open.png"
 import baseTaskDetailsSubmitBtn from "../assets/base/Task Details/submit btn.png"
+import baseTaskDetailsDeleteBtn from "../assets/base/Task Details/delete btn.png"
 
 // Task Details/Boxes
 import baseTaskDetailsBoxesCheckbox from "../assets/base/Task Details/Boxes/checkbox.png"
@@ -274,6 +276,7 @@ const ASSETS = {
       repeatDropdownClose: baseEventDetailsRepeatDropdownClose,
       repeatDropdownOpen: baseEventDetailsRepeatDropdownOpen,
       submitBtn: baseEventDetailsSubmitBtn,
+      deleteBtn: baseEventDetailsDeleteBtn,
 
       boxes: {
         checkbox: baseEventDetailsBoxesCheckbox,
@@ -331,6 +334,7 @@ const ASSETS = {
       repeatDropdownClose: baseTaskDetailsRepeatDropdownClose,
       repeatDropdownOpen: baseTaskDetailsRepeatDropdownOpen,
       submitBtn: baseTaskDetailsSubmitBtn,
+      deleteBtn: baseTaskDetailsDeleteBtn,
 
       boxes: {
         checkbox: baseTaskDetailsBoxesCheckbox,

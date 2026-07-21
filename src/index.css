@@ -7,12 +7,15 @@
     font-family: "Aseprite", monospace;
     --event-color: #0b2a0a;
     --event-color-light: #91a288;
+    --event-select-color: #85be42;
     --task-color: #4a1137;
     --task-color-light: #905c7d;
     --task-select-color: #ff9df3;
     --note-color: #483620;
     --note-color-light: #84725a;
     --default-color: #4e7adf;
+
+    --pointer: url("/assets/base/Cursors/hand.png") 5 0;
     --WIDTH: 688;
     --HEIGHT: 484;
 }
@@ -22,6 +25,11 @@
     height: 100vh;
     position: relative;
     overflow: hidden;
+    cursor: url("/assets/base/Cursors/pencil.png") 0 12, auto;
+}
+
+input, textarea {
+    cursor: url("/assets/base/Cursors/pencil.png") 0 12, auto;
 }
 
 .canvas {
@@ -99,7 +107,7 @@ button {
 }
 
 .win-btn {
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
     position: relative;
     -webkit-app-region: no-drag;
 }
@@ -136,7 +144,7 @@ button {
 
 .task-dropdown {
     min-height: 1vh;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
     user-select: none;
 }
 
@@ -213,7 +221,7 @@ button {
 .day-nav-btn {
     position: relative;
     display: inline-flex;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .day-nav-btn img {
@@ -340,7 +348,7 @@ button {
     position: absolute;
     top: 9px;
     left: 1px;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .add-task-btn {
@@ -351,7 +359,7 @@ button {
 
 .add-task-btn img {
     display: block;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
     -webkit-app-region: no-drag;
 }
 
@@ -434,7 +442,7 @@ button {
     flex-direction: row;
     gap: 2px;
     align-items: center;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .task-item-big:hover p {
@@ -501,7 +509,7 @@ button {
 
 .month-calendar-week {
     display: flex;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .month-calendar-week:hover {
@@ -543,7 +551,7 @@ button {
 }
 
 .prev-week-btn, .next-week-btn {
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
     height: 50%;
 }
 
@@ -580,7 +588,7 @@ button {
     /* background-color: lightseagreen; */
     /* padding: 1vh; */
     text-align: center;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
     position: sticky;
     top: 0;
 }
@@ -602,7 +610,7 @@ button {
 }
 
 .edit-task-btn {
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .all-day-event {
@@ -624,7 +632,7 @@ button {
     z-index: 2;
 }
 
-.form input {
+.form input, .form textarea {
     background-color: transparent;
     font-family: "Aseprite", monospace;
     border: none;
@@ -632,21 +640,21 @@ button {
     font-size: 7px;
 }
 
-.form.Event input {
+.form.Event input, .form.Event textarea {
     color: var(--event-color);
     caret-color: var(--event-color);
 }
 
-.form.Event input::placeholder {
+.form.Event input::placeholder, .form.Event textarea::placeholder {
     color: var(--event-color-light);
 }
 
-.form.Task input {
+.form.Task input, .form.Task textarea {
     color: var(--task-color);
     caret-color: var(--task-color);
 }
 
-.form.Task input::placeholder {
+.form.Task input::placeholder, .form.Task textarea::placeholder {
     color: var(--task-color-light);
 }
 
@@ -672,6 +680,13 @@ button {
     top: 194px;
 }
 
+.cancel-btn {
+    position: absolute;
+    top: 8px;
+    left: 220px;
+    cursor: var(--pointer), pointer;
+}
+
 .form-content {
     display: flex;
     flex-direction: column;
@@ -695,29 +710,39 @@ button {
     z-index: -1;
 }
 
-.date-row, .time-row, .all-day-row, .location-row, .notif-row, .alarm-row, .color-row {
+.date-row, .time-row, .all-day-row, .repeat-row, .ends-on-row, .location-row, .notif-row, .alarm-row, .color-row, .description-row, .submit-row {
     display: flex;
     align-items: center;
     gap: 3px;
+    user-select: none;
 }
 
-.color-btn-row {
+.color-btn-row, .color-btn-dropdown {
     position: relative;
     display: flex;
     align-items: center;
+    margin-left: 16px;
+}
+
+.repeat-row {
+    position: relative;
 }
 
 .location-row {
     margin-left: 2px;
 }
 
-.date-container, .start-time-container, .location-container, .notif-container {
+.description-row {
+    align-items: flex-start;
+}
+
+.date-container, .start-time-container, .ends-on-container, .location-container, .notif-container {
     display: flex;
     align-items: center;
     margin-bottom: 1px;
 }
 
-.date-container img, .start-time-container img, .location-container img, .notif-container img {
+.date-container img, .start-time-container img, .ends-on-container img, .location-container img, .notif-container img {
     position: absolute;
     z-index: -1;
 }
@@ -745,16 +770,75 @@ button {
     left: 2px;
 }
 
+.repeat-dropdown-container {
+    cursor: var(--pointer), pointer;
+    z-index: 2;
+}
+
+.repeat-dropdown-container img {
+    top: 1px;
+    left: 51px;
+    position: absolute;
+}
+
+.repeat-options {
+    position: absolute;
+    top: 1px;
+    left: 52px;
+    display: flex;
+    flex-direction: column;
+    cursor: var(--pointer), pointer;
+}
+
+.repeat-option, .repeat-option-dropdown {
+    height: 9px;
+    width: 46px;
+    padding: 2px;
+    box-sizing: border-box;
+    cursor: var(--pointer), pointer;
+}
+
+.Event .repeat-option-dropdown:hover {
+    background-color: var(--event-select-color);
+}
+
+.Task .repeat-option-dropdown:hover {
+    background-color: var(--task-select-color);
+}
+
+.ends-on-row {
+    margin-left: 14px;
+}
+
+.custom-day-btn-row {
+    position: relative;
+    display: flex;
+    margin-left: 14px;
+    gap: 5px;
+}
+
+.custom-day-btn {
+    position: relative;
+    cursor: var(--pointer), pointer;
+}
+
+.custom-day-btn img {
+    display: block;
+}
+
+.custom-day-btn p {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
 .location-box {
     width: 177px;
 }
 
 .reminder-input {
     width: 9px;
-}
-
-.color-btn-row {
-    margin-left: 16px;
 }
 
 .color-box {
@@ -766,7 +850,7 @@ button {
     position: relative;
     height: 20px;
     width: 20px;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .color-btn {
@@ -783,13 +867,13 @@ button {
     image-rendering: pixelated;
 
     position: absolute;
-    top: 4px;
+    top: 3px;
     left: 4px;
 }
 
 .color-btn-outline, .color-btn-select {
     position: absolute;
-    top: 4px;
+    top: 3px;
     left: 4px;
 }
 
@@ -798,7 +882,7 @@ button {
     align-items: center;
     position: absolute;
     right: 0;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
 }
 
 .color-dropdown {
@@ -810,10 +894,24 @@ button {
     position: relative;
 }
 
+.color-dropdown-panel p {
+    position: relative;
+    padding-top: 1px;
+    margin-left: 18px;
+    margin-bottom: -1px;
+}
+
 .color-dropdown-box {
     position: absolute;
     margin-top: -1px;
     margin-left: 16px;
+}
+
+.color-wheel-container {
+    position: absolute;
+    top: 2px;
+    left: 164px;
+    cursor: var(--pointer), pointer;
 }
 
 .recur-popup-cancel {
@@ -841,4 +939,73 @@ button {
 
 .recur-popup-btn {
     /* width: 6vw; */
+}
+
+.color-picker-popup {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 150px;
+    padding: 4px;
+    background: #ffffff;
+}
+
+.color-picker-sv {
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+}
+
+.color-picker-hue {
+    display: block;
+    width: 100%;
+    cursor: var(--pointer), pointer;
+}
+
+.color-picker-swatch {
+    position: relative;
+    height: 12px;
+    margin-top: 4px;
+}
+
+.color-picker-hex-input {
+    position: absolute;
+    top: 2px;
+    left: 0;
+}
+
+.description-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.description-box {
+    position: absolute;
+    padding: 3px;
+    height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    background-color: transparent;
+    scrollbar-width: none;
+}
+
+.submit-row {
+    justify-content: center;
+    gap: 16px;
+}
+
+.submit-container {
+    display: flex;
+    position: relative;
+    cursor: var(--pointer), pointer;
+    justify-content: center;
+    align-items: center;
+}
+
+.submit-container img {
+    position: absolute;
+    z-index: -1;
 }
