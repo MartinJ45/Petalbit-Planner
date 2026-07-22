@@ -33,6 +33,7 @@ import baseDailyViewNotesScrollThumb from "../assets/base/Daily View/Notes/scrol
 import baseDailyViewScheduleFrame from "../assets/base/Daily View/Schedule/frame.png"
 import baseDailyViewScheduleScrollThumb from "../assets/base/Daily View/Schedule/scroll thumb.png"
 import baseDailyViewScheduleTimeline from "../assets/base/Daily View/Schedule/timeline.png"
+import baseDailyViewScheduleTimeblock from "../assets/base/Daily View/Schedule/timeblock.png"
 
 // Daily View/Schedule/All Day Events
 import baseDailyViewScheduleAllDayEvents1Event from "../assets/base/Daily View/Schedule/All Day Events/1 event.png"
@@ -173,6 +174,8 @@ import baseWeeklyViewTimeline from "../assets/base/Weekly View/timeline.png"
 import baseWeeklyViewWeekHeader1Task from "../assets/base/Weekly View/week header 1 task.png"
 import baseWeeklyViewWeekHeader2Tasks from "../assets/base/Weekly View/week header 2 tasks.png"
 import baseWeeklyViewWeekHeader3Tasks from "../assets/base/Weekly View/week header 3 tasks.png"
+import baseWeeklyViewTimeblock from "../assets/base/Weekly View/timeblock.png"
+import baseWeeklyViewTimeblockSmall from "../assets/base/Weekly View/timeblock small.png"
 
 // Weekly View/Event
 import baseWeeklyViewEventEvent15 from "../assets/base/Weekly View/Event/event 15.png"
@@ -239,6 +242,7 @@ const ASSETS = {
         frame: baseDailyViewScheduleFrame,
         scrollThumb: baseDailyViewScheduleScrollThumb,
         timeline: baseDailyViewScheduleTimeline,
+        timeblock: baseDailyViewScheduleTimeblock,
 
         allDayEvents: {
           oneEvent: baseDailyViewScheduleAllDayEvents1Event,
@@ -397,6 +401,8 @@ const ASSETS = {
       weekHeader1Task: baseWeeklyViewWeekHeader1Task,
       weekHeader2Tasks: baseWeeklyViewWeekHeader2Tasks,
       weekHeader3Tasks: baseWeeklyViewWeekHeader3Tasks,
+      timeblock: baseWeeklyViewTimeblock,
+      timeblockSmall: baseWeeklyViewTimeblockSmall,
 
       event: {
         event15: baseWeeklyViewEventEvent15,

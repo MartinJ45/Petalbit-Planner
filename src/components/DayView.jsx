@@ -17,6 +17,9 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
+  const scheduleRef = useRef(null)
+  const [scheduleThumbY, setScheduleThumbY] = useState(0)
+
   const taskRef = useRef(null)
   const [taskThumbY, setTaskThumbY] = useState(0)
   const [needTaskScroll, setNeedTaskScroll] = useState(false)
@@ -26,6 +29,7 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
   const [needNoteScroll, setNeedNoteScroll] = useState(false)
 
   const maxTaskThumbTravel = 80
+  const maxScheduleThumbTravel = 205
 
   const base = assets.dailyView.header.headerButtons.base
   const cur = assets.dailyView.header.headerButtons.today
@@ -36,12 +40,10 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
   } else {
     allDayEvents = []
   }
-
-  const scrollRef = useRef(null)
   
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = window.innerHeight * 0.04 * startScrollBlock
+    if (scheduleRef.current) {
+      scheduleRef.current.scrollTop = window.innerHeight * 0.04 * startScrollBlock
     }
   }, [])
   useEffect(() => {
@@ -132,6 +134,8 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
         </div>
         <div className="dayview-content center">
           <div className="schedule-container">
+            <img src={assets.dailyView.schedule.frame} className="schedule-base"/>
+
             { allDayEvents.length > 0 && (
               <div className="all-day-events">
                 <p>All Day Events</p>
@@ -143,7 +147,29 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
                 ))}
               </div>  
             ) }
-            <div className="schedule" ref={scrollRef}>
+
+            <div className="schedule" onScroll={() => handleScroll(scheduleRef, setScheduleThumbY, maxScheduleThumbTravel)} ref={scheduleRef}>
+              {/* <div className="current-time-line" style={{ top: `${currentTimePosition * 16}px` }}></div> */}
+              <img src={assets.dailyView.schedule.timeline} className="current-time-line" style={{ top: `${currentTimePosition * 16}px` }} />
+              <DayColumn date={date} 
+                         events={events} 
+                         tasks={tasks}
+                         actions={actions} 
+                         assets={assets}
+                         view={"day"} 
+                         onViewChange={onViewChange} 
+                         onDateChange={onDateChange} 
+                         onItemExpand={onItemExpand} />
+            </div>
+            <Scrollbar className="scrollbar-schedule"
+                       ref={scheduleRef}
+                       thumbY={scheduleThumbY}
+                       setThumbY={setScheduleThumbY}
+                       maxThumbTravel={maxScheduleThumbTravel}
+                       thumbSprite={assets.dailyView.schedule.scrollThumb}
+                       />
+
+            {/* <div className="schedule" ref={scrollRef}>
               <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div>
               <DayColumn date={date} 
                          events={events} 
@@ -153,9 +179,9 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
                          onViewChange={onViewChange} 
                          onDateChange={onDateChange} 
                          onItemExpand={onItemExpand} />
-            </div>
+            </div> */}
           </div>
-          
+                    
           <div className="dayview-sidebar">
             <div className="daily-view-box">
               <img src={assets.dailyView.todo.base} className="todo-base base"/>

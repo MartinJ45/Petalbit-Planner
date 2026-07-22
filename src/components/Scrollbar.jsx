@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 
-export default function Scrollbar({ ref, thumbY, setThumbY, maxThumbTravel, barSprite, thumbSprite} ) {
+export default function Scrollbar({ ref, thumbY, setThumbY, maxThumbTravel, barSprite, thumbSprite, className=""} ) {
   const scrollbarRef = useRef(null)
   const dragging = useRef(false)
   const dragOffset = useRef(0)
@@ -64,7 +64,7 @@ export default function Scrollbar({ ref, thumbY, setThumbY, maxThumbTravel, barS
   }
 
   return (
-    <div className="scrollbar" onMouseDown={handleTrackClick} ref={scrollbarRef}>
+    <div className={`scrollbar ${className}`} onMouseDown={handleTrackClick} ref={scrollbarRef}>
       <img src={barSprite} draggable={false} />
       <img src={thumbSprite} className="thumb" 
           style={{transform: `translateY(${thumbY}px)`}} draggable={false}

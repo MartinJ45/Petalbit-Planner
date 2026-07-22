@@ -122,6 +122,7 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
                         events={weekEvents[day.format("YYYY-MM-DD")]} 
                         tasks={weekTasks[day.format("YYYY-MM-DD")]}
                         actions={actions}
+                        assets={assets}
                         view={"week"}
                         onViewChange={onViewChange} 
                         onDateChange={onDateChange} 

@@ -128,8 +128,7 @@ button {
 
 .time-block {
     display: flex;
-    gap: 5%;
-    height: 2vh;
+    height: 8px;
 }
 
 .event-title p {
@@ -142,11 +141,6 @@ button {
     height: 100%;
     width: 100%;
     overflow: hidden;
-}
-
-.dayview-time {
-    flex: 0 0 auto;
-    width: 4vw;
 }
 
 .task-dropdown {
@@ -214,12 +208,8 @@ button {
 
 .current-time-line {
     position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background-color: red;
-    z-index: 2;
-    pointer-events: none;
+    left: 1px;
+    z-index: 3;
 }
 
 .dayview-header {
@@ -274,7 +264,7 @@ button {
     flex-direction: column;
     overflow: hidden;
     height: 413px;
-    width: 156;
+    width: 156px;
 }
 
 .schedule {
@@ -282,7 +272,17 @@ button {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    min-height: 0;
+    scrollbar-width: none;
+    height: 399px;
+    width: 146px;
+    margin-top: 9px;
+    margin-bottom: 5px;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.schedule-base {
+    position: absolute;
 }
 
 .all-day-events {
@@ -293,6 +293,21 @@ button {
     display: flex;
     flex-direction: column;
     gap: 0.5vh;
+}
+
+.dayview-time {
+    flex: 0 0 auto;
+}
+
+.dayview-timeblock {
+    position: absolute;
+    z-index: -1;
+}
+
+.time {
+    position: relative;
+    top: 4px;
+    left: 1px;
 }
 
 .daily-view-box {
@@ -350,12 +365,18 @@ button {
     display: none;
 }
 
-.scrollbar {
+.scrollbar, .scrollbar-schedule {
     position: absolute;
     top: 14px;
     left: 151px;
     height: 181px;
     width: 5px;
+}
+
+.scrollbar-schedule {
+    top: 13px;
+    left: 150px;
+    height: 391px;
 }
 
 .thumb, .scrollbar img {
@@ -642,6 +663,7 @@ button {
     /* background-color: lightgray; */
     display: grid;
     grid-template-rows: 1fr 1fr;
+    gap: 9px;
 }
 
 /* Event Form */

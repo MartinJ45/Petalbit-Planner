@@ -4,7 +4,7 @@ import timezone from "dayjs/plugin/timezone"
 
 dayjs.extend(timezone)
 
-export default function DayColumn({ date, events, tasks, actions, view, onViewChange, onDateChange, onTaskChange, onItemExpand=null }) {
+export default function DayColumn({ date, events, tasks, actions, assets, view, onViewChange, onDateChange, onTaskChange, onItemExpand=null }) {
   const timeBlocks = Object.fromEntries(Array.from({ length: 96 }, (_, i) => [i, []]))
   const items = [...(events || []), ...(tasks || [])]
   const [taskDropdown, setTaskDropdown] = useState(false)
@@ -35,7 +35,8 @@ export default function DayColumn({ date, events, tasks, actions, view, onViewCh
           <div className="time-block">
             { view === "day" && (
               <div className="dayview-time">
-                <p>{block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}</p>
+                { block % 2 === 0 && <img src={assets.dailyView.schedule.timeblock} className="dayview-timeblock"/> }
+                <p className="time">{block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}</p>
               </div>
             ) }
             <div key={block} className="event-block" style={blockEvents.length > 0 && blockEvents[0].event.type === "Event" ? {backgroundColor: blockEvents[0].event.color,} : {}} 
