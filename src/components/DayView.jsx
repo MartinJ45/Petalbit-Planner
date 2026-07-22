@@ -10,6 +10,8 @@ import { useEffect, useRef, useState } from "react"
 dayjs.extend(utc)
 
 export default function DayView({ date, actions, assets, events, tasks, note, onViewChange, onDateChange, currentItem, onItemExpand }) {
+  const [name, setName] = useState(localStorage.getItem("name") ?? "")
+
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
@@ -118,7 +120,10 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
 
           <div className="nameLine center">
             <img src={assets.dailyView.header.nameLine} className="center" />
-            <p>Name: Bolita</p>
+            <div className="name-container">
+              <p>Name</p>
+              <input type="text" value={name} onChange={(e) => {setName(e.target.value); localStorage.setItem("name", e.target.value)}} />
+            </div>
           </div>
           <div className="dateLine center">
             <img src={assets.dailyView.header.dateLine} className="center" />

@@ -476,27 +476,48 @@ export default function EventForm({ currentItem, position, formAssets, onEventCr
         { showRecurPopup !== "" && (
           <div className="recur-popup-cancel" onClick={() => setShowRecurPopup("")}>
             <div className="recur-popup" onClick={(e) => e.stopPropagation()}> 
-              <p>{showRecurPopup} Recurring Event</p>
+              <img src={formAssets.recurringEventPopup.base} className="recur-popup-base" />
+              <div className="recur-popup-content">
+                <p>{showRecurPopup} Recurring Event</p>
 
-              { existingEvent.recurrenceRule === recurrenceRule && (
+                { existingEvent.recurrenceRule === recurrenceRule && (
+                  <div className="recur-popup-row" onClick={() => setUpdateSeriesRule("This")}>
+                    {/* <input type="radio" onChange={() => setUpdateSeriesRule("This")} checked={updateSeriesRule === "This"}/> */}
+                    <div className="popup-radio">
+                      <img src={formAssets.recurringEventPopup.radioButton} className="popup-radio-base" />
+                      { updateSeriesRule === "This" && <img src={formAssets.recurringEventPopup.radioSelect} className="popup-radio-select" />}
+                    </div>
+                    <p>This event</p>
+                  </div>
+                )}
+
                 <div className="recur-popup-row">
-                  <input type="radio" onChange={() => setUpdateSeriesRule("This")} checked={updateSeriesRule === "This"}/>
-                  <p>This event</p>
+                  <div className="popup-radio" onClick={() => setUpdateSeriesRule("Following")}>
+                    <img src={formAssets.recurringEventPopup.radioButton} className="popup-radio-base" />
+                    { updateSeriesRule === "Following" && <img src={formAssets.recurringEventPopup.radioSelect} className="popup-radio-select" />}
+                  </div>
+                  <p>This and following events</p>
                 </div>
-              )}
-              <div className="recur-popup-row">
-                <input type="radio" onChange={() => setUpdateSeriesRule("Following")} checked={updateSeriesRule === "Following"}/>
-                <p>This and following events</p>
-              </div>
-              <div className="recur-popup-row">
-                <input type="radio" onChange={() => setUpdateSeriesRule("All")} checked={updateSeriesRule === "All"}/>
-                <p>All events</p>
-              </div>
-              <div className="recur-popup-row">
-                <button className="recur-popup-btn" onClick={() => setShowRecurPopup("")}>Cancel</button>
-                <button className="recur-popup-btn" onClick={() => handleSubmit(showRecurPopup)}>Ok</button>
-              </div>
 
+                <div className="recur-popup-row">
+                  <div className="popup-radio" onClick={() => setUpdateSeriesRule("All")}>
+                    <img src={formAssets.recurringEventPopup.radioButton} className="popup-radio-base" />
+                    { updateSeriesRule === "All" && <img src={formAssets.recurringEventPopup.radioSelect} className="popup-radio-select" />}
+                  </div>
+                  <p>All events</p>
+                </div>
+                
+                <div className="recur-popup-submit-row">
+                  <div className="submit-container" onClick={() => setShowRecurPopup("")}>
+                    <img src={formAssets.recurringEventPopup.cancelButton} />
+                    <p>Cancel</p>
+                  </div>
+                  <div className="submit-container" onClick={() => handleSubmit(showRecurPopup)}>
+                    <img src={formAssets.recurringEventPopup.okButton} />
+                    <p>Ok</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         ) }

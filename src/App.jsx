@@ -64,9 +64,8 @@ export default function App() {
     <div className="app">
       <div className="canvas">
         <img src={assets.base} className="main-background center" />
-        <div className="draggable-area">
-
-        </div>
+        <div className="draggable-area" />
+        
         {view === "day" && <DayView date={selectedDate} 
                                     actions={actions}
                                     assets={assets}

@@ -23,14 +23,17 @@ export default function Scrollbar({ ref, thumbY, setThumbY, maxThumbTravel, barS
 
     function stopDrag() {
       dragging.current = false
+      document.body.classList.remove("dragging")
     }
 
     window.addEventListener("mousemove", onMove)
     window.addEventListener("mouseup", stopDrag)
+    window.addEventListener("blur", stopDrag)
 
     return () => {
       window.removeEventListener("mousemove", onMove)
       window.removeEventListener("mouseup", stopDrag)
+      window.removeEventListener("blur", stopDrag)
     }
   }, [])
 
@@ -51,6 +54,8 @@ export default function Scrollbar({ ref, thumbY, setThumbY, maxThumbTravel, barS
 
   function startDragging(e) {
     dragging.current = true
+    document.body.classList.add("dragging")
+
     e.preventDefault()
     e.stopPropagation()
 

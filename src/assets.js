@@ -3,8 +3,10 @@ import {useState, useCallback, useMemo} from "react"
 import baseBase from "../assets/base/Base.png"
 
 // Cursors
-import baseHand from "../assets/base/Cursors/hand.png"
 import basePencil from "../assets/base/Cursors/pencil.png"
+import baseHand from "../assets/base/Cursors/hand.png"
+import baseOpenHand from "../assets/base/Cursors/hand open.png"
+import baseCloseHand from "../assets/base/Cursors/hand close.png"
 
 // Daily View
 import baseDailyViewBaseArt from "../assets/base/Daily View/base art.png"
@@ -203,8 +205,10 @@ const ASSETS = {
     base: baseBase,
 
     cursors: {
-      hand: baseHand,
       pencil: basePencil,
+      hand: baseHand,
+      openHand: baseOpenHand,
+      closeHand: baseCloseHand,
     },
 
     dailyView: {
