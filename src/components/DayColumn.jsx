@@ -4,7 +4,7 @@ import timezone from "dayjs/plugin/timezone"
 
 dayjs.extend(timezone)
 
-export default function DayColumn({ date, events, tasks, actions, assets, view, onViewChange, onDateChange, onTaskChange, onItemExpand=null }) {
+export default function DayColumn({ date, events, tasks, actions, assets, view, onViewChange, onDateChange, onTaskChange, onItemExpand=null, className="" }) {
   const timeBlocks = Object.fromEntries(Array.from({ length: 96 }, (_, i) => [i, []]))
   const items = [...(events || []), ...(tasks || [])]
   const [taskDropdown, setTaskDropdown] = useState(false)
@@ -29,7 +29,7 @@ export default function DayColumn({ date, events, tasks, actions, assets, view, 
   }
 
   return (
-    <div className="day-column">
+    <div className={`day-column${className}`}>
       <div className="events">
         {Object.entries(timeBlocks).map(([block, blockEvents]) => (
           <div className="time-block">
@@ -39,6 +39,8 @@ export default function DayColumn({ date, events, tasks, actions, assets, view, 
                 <p className="time">{block % 4 === 0 ? `${Math.floor(block / 4) }:00` : ""}</p>
               </div>
             ) }
+            { view === "week" && block % 2 === 0 && <img src={assets.weeklyView.timeblock} className="dayview-timeblock"/> }
+
             <div key={block} className="event-block" style={blockEvents.length > 0 && blockEvents[0].event.type === "Event" ? {backgroundColor: blockEvents[0].event.color,} : {}} 
                  onClick={() => onItemExpand && 
                                 onItemExpand({ type: "Event", obj: blockEvents.length > 0 && blockEvents[0].event.type === "Event" ? 
@@ -51,6 +53,7 @@ export default function DayColumn({ date, events, tasks, actions, assets, view, 
                   <p>{blockEvents[0].event.title}</p>
                 </div>
               )}
+              
               {blockEvents.length > 0 && blockEvents[0].event.title && blockEvents[0].isFirst 
                                       && blockEvents[0].event.type === "Task" && (
                 <div className="task-dropdown" style={{backgroundColor:blockEvents[0].event.color}}

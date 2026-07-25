@@ -168,7 +168,9 @@ import baseTaskDetailsRecurringEventPopupRadioSelect from "../assets/base/Task D
 import baseWeeklyViewCreateButtonDropdown from "../assets/base/Weekly View/create button dropdown.png"
 import baseWeeklyViewCreateButton from "../assets/base/Weekly View/create button.png"
 import baseWeeklyViewFrame from "../assets/base/Weekly View/frame.png"
+import baseWeeklyViewDayHeaderToday from "../assets/base/Weekly View/day header today.png"
 import baseWeeklyViewMonthCalendar from "../assets/base/Weekly View/month calendar.png"
+import baseWeeklyViewMonthCalendarToday from "../assets/base/Weekly View/month day today.png"
 import baseWeeklyViewTaskCircle from "../assets/base/Weekly View/task circle.png"
 import baseWeeklyViewTimeline from "../assets/base/Weekly View/timeline.png"
 import baseWeeklyViewWeekHeader1Task from "../assets/base/Weekly View/week header 1 task.png"
@@ -394,8 +396,10 @@ const ASSETS = {
     weeklyView: {
       createButtonDropdown: baseWeeklyViewCreateButtonDropdown,
       createButton: baseWeeklyViewCreateButton,
+      dayHeaderToday: baseWeeklyViewDayHeaderToday,
       frame: baseWeeklyViewFrame,
       monthCalendar: baseWeeklyViewMonthCalendar,
+      monthCalendarToday: baseWeeklyViewMonthCalendarToday,
       taskCircle: baseWeeklyViewTaskCircle,
       timeline: baseWeeklyViewTimeline,
       weekHeader1Task: baseWeeklyViewWeekHeader1Task,

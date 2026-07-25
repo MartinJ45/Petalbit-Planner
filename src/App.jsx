@@ -65,8 +65,7 @@ export default function App() {
       <div className="canvas">
         <img src={assets.base} className="main-background center" />
         <div className="draggable-area" />
-        
-        {view === "day" && <DayView date={selectedDate} 
+        {/* {view === "day" && <DayView date={selectedDate} 
                                     actions={actions}
                                     assets={assets}
                                     events={weekEvents[selectedDate.format("YYYY-MM-DD")]}
@@ -75,7 +74,19 @@ export default function App() {
                                     onViewChange={setView} 
                                     onDateChange={setSelectedDate} 
                                     currentItem={expandedItem} 
-                                    onItemExpand={setExpandedItem} />}
+                                    onItemExpand={setExpandedItem} />} */}
+        <div style={{display: view === "day" ? "block" : "none"}}>
+          <DayView date={selectedDate} 
+                  actions={actions}
+                  assets={assets}
+                  events={weekEvents[selectedDate.format("YYYY-MM-DD")]}
+                  tasks={weekTasks[selectedDate.format("YYYY-MM-DD")]}
+                  note={weekNotes[selectedDate.format("YYYY-MM-DD")]}
+                  onViewChange={setView} 
+                  onDateChange={setSelectedDate} 
+                  currentItem={expandedItem} 
+                  onItemExpand={setExpandedItem} />
+        </div>
         {view === "week" && <WeekView startOfWeek={startOfWeek} 
                                       actions={actions}
                                       assets={assets}
