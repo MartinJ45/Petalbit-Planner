@@ -162,6 +162,16 @@ export default function EventForm({ currentItem, position, formAssets, onEventCr
                    reminderMinutes : reminderTime, alarm, color})
   }
 
+  function handleDelete() {
+    isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete")
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e) => {if (isEdit && e.key === "Delete") handleDelete()}
+    window.addEventListener("keydown", onKeyDown)
+    return () => {window.removeEventListener("keydown", onKeyDown)}
+  }, [handleDelete])
+
   function handleSubmit(opp) {
     setShowRecurPopup("")
 
@@ -460,7 +470,7 @@ export default function EventForm({ currentItem, position, formAssets, onEventCr
         <div className="submit-row">
           { isEdit && (
             <div className="submit-container"
-                 onClick={() => isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete")}>
+                 onClick={handleDelete}>
               <img src={formAssets.deleteBtn} />
               <p>Delete {currentItem}</p>
             </div>
