@@ -40,6 +40,7 @@ import baseDailyViewScheduleAllDayEvents1Event from "../assets/base/Daily View/S
 import baseDailyViewScheduleAllDayEvents2Events from "../assets/base/Daily View/Schedule/All Day Events/2 events.png"
 import baseDailyViewScheduleAllDayEvents3Events from "../assets/base/Daily View/Schedule/All Day Events/3 events.png"
 import baseDailyViewScheduleAllDayEventsScrollBar from "../assets/base/Daily View/Schedule/All Day Events/scroll bar.png"
+import baseDailyViewScheduleAllDayEventsScrollThumb from "../assets/base/Daily View/Schedule/All Day Events/scroll thumb.png"
 
 // Daily View/Schedule/Event
 import baseDailyViewScheduleEventEvent15 from "../assets/base/Daily View/Schedule/Event/event 15.png"
@@ -50,6 +51,8 @@ import baseDailyViewScheduleEventTaskDropdownCircle from "../assets/base/Daily V
 import baseDailyViewScheduleEventTaskDropdownComplete from "../assets/base/Daily View/Schedule/Event/task dropdown complete.png"
 import baseDailyViewScheduleEventTaskDropdown from "../assets/base/Daily View/Schedule/Event/task dropdown.png"
 import baseDailyViewScheduleEventTask from "../assets/base/Daily View/Schedule/Event/task.png"
+import baseDailyViewScheduleEventTaskLabelOpen from "../assets/base/Daily View/Schedule/Event/task label open.png"
+import baseDailyViewScheduleEventTaskLabelClose from "../assets/base/Daily View/Schedule/Event/task label close.png"
 
 // Daily View/Todo
 import baseDailyViewTodoAddTaskBtn from "../assets/base/Daily View/Todo/add task btn.png"
@@ -251,6 +254,7 @@ const ASSETS = {
           twoEvents: baseDailyViewScheduleAllDayEvents2Events,
           threeEvents: baseDailyViewScheduleAllDayEvents3Events,
           scrollbar: baseDailyViewScheduleAllDayEventsScrollBar,
+          scrollThumb: baseDailyViewScheduleAllDayEventsScrollThumb,
         },
 
         event: {
@@ -262,6 +266,8 @@ const ASSETS = {
           taskDropdownComplete: baseDailyViewScheduleEventTaskDropdownComplete,
           taskDropdown: baseDailyViewScheduleEventTaskDropdown,
           task: baseDailyViewScheduleEventTask,
+          taskLabelOpen: baseDailyViewScheduleEventTaskLabelOpen,
+          taskLabelClose: baseDailyViewScheduleEventTaskLabelClose,
         },
       },
 

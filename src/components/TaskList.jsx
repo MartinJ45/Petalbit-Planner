@@ -13,7 +13,7 @@ export default function TaskList({ date, tasks, actions, assets, onItemExpand, c
              onClick={(e) => {e.stopPropagation(); onItemExpand && onItemExpand({ type: "Task", obj: {...task, startDateTime : dayjs(date).hour(dayjs(task.startDateTime).hour()).minute(dayjs(task.startDateTime).minute()).toISOString()} })}}>
           <div className="task-color" style={{backgroundColor: task.color}} />
           <div className="task-circle" onClick={(e) => {e.stopPropagation(); actions.handleTaskChange(task, date)}}>
-            {className === "big" ? <img src={assets.dailyView.todo.taskCircle} /> : <img src={assets.weeklyView.taskCircle} />}
+            {className === "-big" ? <img src={assets.dailyView.todo.taskCircle} /> : <img src={assets.weeklyView.taskCircle} />}
             { task.isComplete === 1 && (
               <div>
                 <div className="task-complete" style={{backgroundColor: task.color}}/>

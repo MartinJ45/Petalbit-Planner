@@ -136,27 +136,46 @@ button {
     height: 8px;
 }
 
-.event-title p {
+.event-title-container {
+    display: flex;
+}
+
+.event-desc, .event-desc-15 {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    z-index: 1;
+    padding: 4px;
+    gap: 2px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.event-desc-15 {
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.event-title {
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.event-block {
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
-}
-
-.task-dropdown {
-    min-height: 1vh;
-    cursor: var(--pointer), pointer;
+    text-overflow: ellipsis;  
+    position: relative;
+    color: black !important;
     user-select: none;
 }
 
-.task-dropdown-hidden {
-    display: flex;
+.event-title.complete {
+    opacity: 50%;
 }
+
+.event-block {
+    height: 8px;
+    width: 100%;
+    /* overflow: hidden; */
+    position: relative;
+    /* border-style: solid; */
+}   
 
 /* Day View */
 
@@ -215,6 +234,7 @@ button {
     position: absolute;
     left: 1px;
     z-index: 3;
+    pointer-events: none;
 }
 
 .dayview-header {
@@ -264,12 +284,20 @@ button {
     gap: 8px;
 }
 
-.schedule-container {
+.schedule-box {
     display: flex;
     flex-direction: column;
     overflow: hidden;
     height: 413px;
     width: 156px;
+    box-sizing: border-box;
+}
+
+.schedule-container {
+    margin-top: 9px;
+    margin-bottom: 5px;
+    margin-left: 5px;
+    margin-right: 5px;
 }
 
 .schedule {
@@ -280,28 +308,308 @@ button {
     scrollbar-width: none;
     height: 399px;
     width: 146px;
-    margin-top: 9px;
-    margin-bottom: 5px;
-    margin-left: 5px;
-    margin-right: 5px;
+    /* border-style: solid; */
 }
 
 .schedule-base {
     position: absolute;
 }
 
-.all-day-events {
-    /* background: green; */
+.all-day-events-container {
     text-align: center;
-    min-height: 6vh;
-    padding: 0.5vh;
     display: flex;
     flex-direction: column;
-    gap: 0.5vh;
+    gap: 2px;
+    border-style: solid;
+    padding-bottom: 4px;
+    box-sizing: border-box;
+    z-index: 100;
 }
 
-.dayview-time, .weekview-time {
+.all-day-events-container p {
+    color: var(--event-color);
+}
+
+.all-day-event-frame {
+    position: absolute;
+    top: 6px;
+    left: 4px;
+}
+
+.all-day-events-title {
+    position: relative;
+    margin-top: 4px;
+}
+
+.all-day-events {
+    margin-top: -1px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 142px;
+    margin-left: 2px;
+    margin-right: 2px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    z-index: 100;
+}
+
+.all-day-event {
+    display: flex;
+    cursor: pointer;
+    width: 116px;
+    gap: 2px;
+    margin-left: 20px;
+    margin-right: 20px;
+    box-sizing: border-box;
+    align-items: center;
+}
+
+.all-day-event-scrollbar {
+    position: absolute;
+    margin-top: 7px;
+    margin-left: -6px;
+}
+
+.all-day-event-scrollbar .thumb {
+    top: 6px;
+}
+
+.task-container.open-up {
+    position: relative;
+    top: 3px;
+}
+
+.dayview-event-top {
+    width: 108px;
+    height: 8px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/event top.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/event top.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+}
+
+.dayview-event-middle {
+    width: 108px;
+    height: 9px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/event middle.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/event middle.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    margin-top: -1px;
+}
+
+.dayview-event-bottom {
+    width: 108px;
+    height: 9px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/event bottom.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/event bottom.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    margin-top: -1px;
+}
+
+.dayview-event-15 {
+    width: 108px;
+    height: 8px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/event 15.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/event 15.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+}
+
+.dayview-task {
+    width: 108px;
+    height: 5px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/task.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/task.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    cursor: var(--pointer), pointer;
+    user-select: none;
+    position: relative;
+}
+
+.dayview-task-hidden {
+    width: 108px;
+    height: 13px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/task dropdown.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/task dropdown.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    cursor: var(--pointer), pointer;
+    display: flex;
+
+    position: absolute;
+    z-index: 1;
+}
+
+.open-up .dayview-task-hidden, .open-up .weekview-task-hidden {
+    top: -8px;
+    position: absolute;
+} 
+
+.task-label-close, .task-label-open {
+    position: absolute;
+    margin-top: 1px;
+    margin-left: 1px;
+    box-sizing: border-box;
+    /* z-index: 1; */
+}
+
+.task-hidden-check {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+    top: 6px;
+    left: 1px;
+    gap: 2px;
+    min-width: 0;
+    height: 7px;
+    /* border-style: solid; */
+}
+
+.weekview-event-top {
+    width: 68px;
+    height: 8px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Weekly View/Event/event top.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Weekly View/Event/event top.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+}
+
+.weekview-event-middle {
+    width: 68px;
+    height: 9px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Weekly View/Event/event middle.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Weekly View/Event/event middle.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    margin-top: -1px;
+}
+
+.weekview-event-bottom {
+    width: 68px;
+    height: 9px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Weekly View/Event/event bottom.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Weekly View/Event/event bottom.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    margin-top: -1px;
+}
+
+.weekview-event-15 {
+    width: 68px;
+    height: 8px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Weekly View/Event/event 15.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Weekly View/Event/event 15.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+}
+
+.weekview-task {
+    width: 68px;
+    height: 5px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Weekly View/Event/task.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Weekly View/Event/task.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    cursor: var(--pointer), pointer;
+    user-select: none;
+    position: relative;
+}
+
+.weekview-task-hidden {
+    width: 68px;
+    height: 13px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Weekly View/Event/task dropdown.png") no-repeat center;
+    mask-size: 100%;
+
+    -webkit-mask: url("/assets/base/Weekly View/Event/task dropdown.png") no-repeat center;
+    -webkit-mask-size: 100%;
+
+    image-rendering: pixelated;
+
+    cursor: var(--pointer), pointer;
+    display: flex;
+
+    position: relative;
+    z-index: 1;
+}
+
+.dayview-time {
     flex: 0 0 auto;
+    width: 36px;
+}
+
+.weekview-time {
+    flex: 0 0 auto;
+    width: 34px;
 }
 
 .dayview-timeblock {
@@ -381,12 +689,13 @@ button {
     left: 151px;
     height: 181px;
     width: 5px;
+    /* border-style: solid; */
 }
 
 .scrollbar-schedule {
-    top: 13px;
     left: 150px;
     height: 391px;
+    /* border-style: solid; */
 }
 
 .thumb, .scrollbar img {
@@ -468,6 +777,24 @@ button {
     left: 1px;
 }
 
+.task-dropdown-complete {
+    width: 3px;
+    height: 3px;
+    background-color: var(--default-color);
+
+    mask: url("/assets/base/Daily View/Schedule/Event/task dropdown complete.png") no-repeat center;
+    mask-size: contain;
+
+    -webkit-mask: url("/assets/base/Daily View/Schedule/Event/task dropdown complete.png") no-repeat center;
+    -webkit-mask-size: contain;
+
+    image-rendering: pixelated;
+
+    position: absolute;
+    top: 1px;
+    left: 1px;
+}
+
 .task-cross-off {
     width: 3px;
     height: 1px;
@@ -484,6 +811,15 @@ button {
     position: absolute;
     transform-origin: left center;
     left: 9px;
+    top: 3px;
+}
+
+.task-dropdown-cross-off {
+    width: 100px;
+    height: 1px;
+    background-color: black;
+    position: absolute;
+    left: 6px;
     top: 3px;
 }
 
@@ -550,6 +886,7 @@ button {
     text-align: center;
     white-space: nowrap;
     color: var(--text-color);
+    pointer-events: none;
 }
 
 .next-week-btn, .prev-week-btn {
@@ -845,15 +1182,10 @@ button {
     /* cursor: var(--pointer), pointer; */
 }
 
-.all-day-event {
-    /* background: yellowgreen; */
-}
-
 .dayview-sidebar {
-    /* background-color: lightgray;
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    gap: 9px; */
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
 }
 
 /* Event Form */
