@@ -1,4 +1,5 @@
 import DayColumn from "./DayColumn.jsx"
+import Scrollbar from "./Scrollbar.jsx"
 import TaskList from "./TaskList.jsx"
 import MonthCalendar from "./MonthCalendar.jsx"
 import dayjs from "dayjs"
@@ -41,6 +42,8 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
+  const [scrollThumbY, setScrollThumbY] = useState(0)
+  const maxScrollThumbTravel = 205
   const scrollRef = useRef(null)
   useLayoutEffect(() => {
     const box = scrollRef.current
@@ -67,6 +70,25 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
   const hasAllDayEvents = Object.values(weekAllDayEvents).some(
     (arr) => arr && arr.length > 0
   )
+
+  function handleScroll(ref, setThumbY, maxThumbTravel) {
+    const elem = ref.current
+    if (!elem) return
+    const maxScroll = elem.scrollHeight - elem.clientHeight
+
+    if (maxScroll <= 0) {
+      setThumbY(0)
+      return
+    }
+
+    const percent = elem.scrollTop / maxScroll
+    setThumbY(percent * maxThumbTravel)
+  }
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    // e.currentTarget.scrollTop += e.deltaY * 0.5;
+  };
 
   return (
     <div className="container">
@@ -118,22 +140,36 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
             {days.map((day, index) => (
               <div key={day.toString()} onClick={() => { onViewChange("day"); onDateChange(day); }} 
                     className={`week-task${index === 3 ? " week-task-gap" : ""}`}>
-                {weekAllDayEvents[day.format("YYYY-MM-DD")]?.map((event) => (
-                  <div className="all-day-event" style={{backgroundColor: event.color}}>
-                    <p>{event.title}</p>
-                  </div>
-                ))}
+                { weekAllDayEvents[day.format("YYYY-MM-DD")]?.length + weekTasks[day.format("YYYY-MM-DD")]?.length >= 3 ? 
+                  <img className="week-task-base" src={assets.weeklyView.weekHeader3Tasks}/> 
+                  : weekAllDayEvents[day.format("YYYY-MM-DD")]?.length + weekTasks[day.format("YYYY-MM-DD")]?.length === 2 ? 
+                  <img className="week-task-base" src={assets.weeklyView.weekHeader2Tasks}/> 
+                  : weekAllDayEvents[day.format("YYYY-MM-DD")]?.length + weekTasks[day.format("YYYY-MM-DD")]?.length === 1 ? 
+                  <img className="week-task-base" src={assets.weeklyView.weekHeader1Task}/> : <></>}           
+                
+                <div className="week-task-content" 
+                     style={{height: 1 + 9 * Math.min(weekAllDayEvents[day.format("YYYY-MM-DD")]?.length + weekTasks[day.format("YYYY-MM-DD")]?.length, 3)}}>
+                  {weekAllDayEvents[day.format("YYYY-MM-DD")]?.map((event) => (
+                    <div className="week-all-day-event" onClick={(e) => {e.stopPropagation(); onItemExpand({type: "Event", obj: event})}}>
+                      <div className="task-color" style={{backgroundColor: event.color}} />
+                      <p className="task-title">{event.title}</p>
+                    </div>
+                  ))}
 
-                <TaskList date={day} 
-                          tasks={weekTasks[day.format("YYYY-MM-DD")]} 
-                          actions={actions} 
-                          assets={assets}
-                          onItemExpand={onItemExpand} />
+                  <TaskList date={day} 
+                            tasks={weekTasks[day.format("YYYY-MM-DD")]} 
+                            actions={actions} 
+                            assets={assets}
+                            onItemExpand={onItemExpand} />
+                </div>
               </div>
             ))}
           </div>
           
-          <div className="week-events" ref={scrollRef}>
+          <div className="week-events" 
+               onScroll={() => handleScroll(scrollRef, setScrollThumbY, maxScrollThumbTravel)} 
+               onWheel={handleWheel}
+               ref={scrollRef}>
             <div className="week-time-container">
               {timeBlocks.map((block) => (
                 <div className="week-time-block">
@@ -143,7 +179,11 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
               ))}
             </div>
 
-            {/* <div className="current-time-line" style={{ top: `${currentTimePosition * 4}vh` }}></div> */}
+            <img src={assets.weeklyView.timeline} 
+                 className="current-time-line" 
+                 style={{ top: `${currentTimePosition * 16}px`, 
+                          left: `${35 + (dayjs().day() >= 4 ? 43 : 0) + dayjs().day() * 69}px`,
+                          transform: "translateY(-2px)" }} />
 
             <div className="week-days">
               {days.map((day, index) => (
@@ -160,7 +200,14 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
                           onItemExpand={onItemExpand}/>
               ))}
             </div>
-          </div>          
+          </div>
+          <Scrollbar className="week-scrollbar"
+                                ref={scrollRef}
+                                thumbY={scrollThumbY}
+                                setThumbY={setScrollThumbY}
+                                maxThumbTravel={maxScrollThumbTravel}
+                                thumbSprite={assets.dailyView.schedule.scrollThumb}
+                                />
         </div>
 
         <div className="week-sidebar">
@@ -190,7 +237,7 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
               {Object.entries(nextWeekTasks).map(([day, tasks]) => tasks.map((task) => (
                 <div className="upcoming-task-item">
                   <div className="upcoming-task-color" style={{backgroundColor: task.color}}/>
-                  <p>{task.title}</p>
+                  <p className="upcoming-task-title">{task.title}</p>
                 </div>
               )))}
             </div>

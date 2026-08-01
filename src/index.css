@@ -320,7 +320,6 @@ button {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    border-style: solid;
     padding-bottom: 4px;
     box-sizing: border-box;
     z-index: 100;
@@ -357,12 +356,20 @@ button {
 
 .all-day-event {
     display: flex;
-    cursor: pointer;
+    cursor: var(--pointer), pointer;
     width: 116px;
     gap: 2px;
     margin-left: 20px;
     margin-right: 20px;
     box-sizing: border-box;
+    align-items: center;
+}
+
+.week-all-day-event {
+    display: flex;
+    cursor: var(--pointer), pointer;
+    width: 116px;
+    gap: 2px;
     align-items: center;
 }
 
@@ -692,6 +699,12 @@ button {
     /* border-style: solid; */
 }
 
+.week-scrollbar {
+    top: 13px;
+    left: 564px;
+    position: absolute;
+}
+
 .scrollbar-schedule {
     left: 150px;
     height: 391px;
@@ -733,16 +746,14 @@ button {
     left: 30px;
 }
 
-.task-list {
+.task-list-big, .task-list {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.task-item, .task-item-big {
-    /* border-style: solid; */
-    display: flex;
-    cursor: pointer;
+.task-list {
+    gap: 1px;
 }
 
 .task-color {
@@ -796,22 +807,12 @@ button {
 }
 
 .task-cross-off {
-    width: 3px;
     height: 1px;
-    background-color: var(--default-color);
-
-    mask: url("/assets/base/Daily View/Todo/task cross off.png") no-repeat center;
-    mask-size: contain;
-
-    -webkit-mask: url("/assets/base/Daily View/Todo/task cross off.png") no-repeat center;
-    -webkit-mask-size: contain;
-
-    image-rendering: pixelated;
-
+    background-color: black;
     position: absolute;
-    transform-origin: left center;
     left: 9px;
     top: 3px;
+    z-index: 1;
 }
 
 .task-dropdown-cross-off {
@@ -827,12 +828,42 @@ button {
     display: flex;
     flex-direction: row;
     gap: 2px;
-    align-items: center;
+    align-items: flex-start;
     cursor: var(--pointer), pointer;
+    position: relative;
+}
+
+.task-item {
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+    align-items: flex-start;
+    cursor: var(--pointer), pointer;
+    position: relative;
+}
+
+.task-indicator {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
 }
 
 .task-item-big:hover p {
     color: var(--task-select-color);
+}
+
+.task-title-big {
+    line-height: 1.2em;
+}
+
+.task-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;  
+    position: relative;
+    user-select: none;
 }
 
 .task-circle {
@@ -943,18 +974,39 @@ button {
     text-align: center;
     cursor: var(--pointer), pointer;
     position: sticky;
-    min-height: 0px;
-    max-height: 30px;
     width: 68px;
     box-sizing: border-box;
-    padding-top: 2px;
+    margin-top: -1px;
     padding-bottom: 2px;
     overflow-y: hidden;
+    z-index: 2;
     /* border-style: solid; */
 }
 
 .day-header-gap, .week-task-gap {
     margin-right: 43px;
+}
+
+.week-task-base {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+.week-task-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-top: 2px;
+    padding-left: 2px;
+    box-sizing: border-box;
+    /* border-style: solid; */
 }
 
 .day-column-gap {
@@ -1146,6 +1198,9 @@ button {
     padding-bottom: 6px;
     padding-left: 2px;
     padding-right: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
     box-sizing: border-box;
     /* border-style: solid; */
 }
@@ -1162,12 +1217,18 @@ button {
     -webkit-mask-size: contain;
 
     image-rendering: pixelated;
+
+    flex-shrink: 0;
 }
 
 .upcoming-task-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 2px;
+}
+
+.upcoming-task-title {
+    margin-top: -1px;
 }
 
 .weekview-time {

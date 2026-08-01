@@ -24,7 +24,7 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
     allDayEvents = []
   }
 
-  const allDayEventsHeight = 17 + (10 * Math.min(allDayEvents.length, 3))
+  const allDayEventsHeight = 16 + (10 * Math.min(allDayEvents.length, 3))
   const allDayEventsRef = useRef(null)
   const [allDayEventsThumbY, setAllDayEventsThumbY] = useState(0)
   const [needAllDayEventsScroll, setNeedAllDayEventsScroll] = useState(false)
@@ -59,6 +59,10 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
   useEffect(() => {
     setNeedTaskScroll(taskRef.current.scrollHeight > taskRef.current.clientHeight)
   }, [tasks])
+  useEffect(() => {
+    if (allDayEvents.length === 0) return
+    setNeedAllDayEventsScroll(allDayEventsRef.current.scrollHeight > allDayEventsRef.current.clientHeight)
+  }, [allDayEvents])
 
   function handleScroll(ref, setThumbY, maxThumbTravel) {
     const elem = ref.current
@@ -160,19 +164,20 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
                       </div>
                     ))}
                   </div>
-                  <Scrollbar className="all-day-event-scrollbar"
-                            ref={allDayEventsRef}
-                            thumbY={allDayEventsThumbY}
-                            setThumbY={setAllDayEventsThumbY}
-                            maxThumbTravel={maxAllDayEventsThumbTravel}
-                            barSprite={assets.dailyView.schedule.allDayEvents.scrollbar}
-                            thumbSprite={assets.dailyView.schedule.allDayEvents.scrollThumb}
-                            />
+                  { needAllDayEventsScroll && (
+                    <Scrollbar className="all-day-event-scrollbar"
+                              ref={allDayEventsRef}
+                              thumbY={allDayEventsThumbY}
+                              setThumbY={setAllDayEventsThumbY}
+                              maxThumbTravel={maxAllDayEventsThumbTravel}
+                              barSprite={assets.dailyView.schedule.allDayEvents.scrollbar}
+                              thumbSprite={assets.dailyView.schedule.allDayEvents.scrollThumb}
+                              />
+                  ) }
                 </div>  
               ) }
 
               <div className="schedule" onScroll={() => handleScroll(scheduleRef, setScheduleThumbY, maxScheduleThumbTravel)} ref={scheduleRef}>
-                {/* <div className="current-time-line" style={{ top: `${currentTimePosition * 16}px` }}></div> */}
                 <img src={assets.dailyView.schedule.timeline} className="current-time-line" style={{ top: `${currentTimePosition * 16}px`, transform: "translateY(-2px)" }} />
                 <DayColumn date={date} 
                           events={events} 
