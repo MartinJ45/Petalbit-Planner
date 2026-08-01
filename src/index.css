@@ -179,10 +179,16 @@ button {
 
 /* Day View */
 
+.base-art {
+    position: absolute;
+    top: 4px;
+    left: 14px;
+}
+
 .logo, .week-logo {
     position: absolute;
     top: 22px;
-    left: 88px;
+    left: 92px;
 }
 
 .nameLine {
@@ -226,8 +232,11 @@ button {
 }
 
 .page {
-    flex: 1;
+    /* flex: 1; */
     position: relative;
+    width: 344px;
+    height: 100%;
+    /* border-style: solid; */
 }
 
 .current-time-line {

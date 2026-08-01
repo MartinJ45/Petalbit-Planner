@@ -251,6 +251,7 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
         </div>
       </div>
       <div className="page">
+        <img src={assets.dailyView.baseArt} className="base-art"/>
       </div>
     </div>
   )

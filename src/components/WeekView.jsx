@@ -93,7 +93,7 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
   return (
     <div className="container">
       <div className="weekview-header">
-        <img src={assets.weeklyView.header.logo} className="week-logo center" />
+        <img src={assets.dailyView.header.logo} className="week-logo center" />
 
         <div className="week-header-buttons">
           <div className="week-header-button">
