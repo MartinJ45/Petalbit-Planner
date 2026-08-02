@@ -892,9 +892,10 @@ button {
 .week-content {
     position: relative;
     display: flex;
-    top: 65px;
+    top: 64px;
     left: 8px;
-    gap: 8px;
+    gap: 6px;
+    /* border-style: solid; */
 }
 
 .week-header-buttons {
