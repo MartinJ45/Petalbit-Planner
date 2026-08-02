@@ -128,7 +128,6 @@ button {
 
 .day-column, .day-column-gap {
     flex: 1;
-    /* border-style: solid; */
 }
 
 .time-block {
@@ -172,9 +171,7 @@ button {
 .event-block {
     height: 8px;
     width: 100%;
-    /* overflow: hidden; */
     position: relative;
-    /* border-style: solid; */
 }   
 
 /* Day View */
@@ -232,11 +229,9 @@ button {
 }
 
 .page {
-    /* flex: 1; */
     position: relative;
     width: 344px;
     height: 100%;
-    /* border-style: solid; */
 }
 
 .current-time-line {
@@ -249,7 +244,6 @@ button {
 .dayview-header {
     display: flex;
     align-items: center;
-    /* background-color: lightblue; */
     height: 8vh;
     padding-top: 4vh;
 }
@@ -317,7 +311,6 @@ button {
     scrollbar-width: none;
     height: 399px;
     width: 146px;
-    /* border-style: solid; */
 }
 
 .schedule-base {
@@ -970,7 +963,6 @@ button {
     box-sizing: border-box;
     padding-top: 2px;
     padding-bottom: 2px;
-    /* border-style: solid; */
 }
 
 .day-header img {
@@ -990,7 +982,6 @@ button {
     padding-bottom: 2px;
     overflow-y: hidden;
     z-index: 2;
-    /* border-style: solid; */
 }
 
 .day-header-gap, .week-task-gap {
@@ -1016,7 +1007,6 @@ button {
     padding-top: 2px;
     padding-left: 2px;
     box-sizing: border-box;
-    /* border-style: solid; */
 }
 
 .day-column-gap {
@@ -1033,7 +1023,6 @@ button {
     height: 399px;
     width: 560px;
     scrollbar-width: none;
-    /* border-style: solid; */
 }
 
 .week-time-container {
@@ -1186,7 +1175,6 @@ button {
     align-items: center;
     justify-content: center;
     display: flex;
-    /* border-style: solid; */
 }
 
 .upcoming-tasks p {
@@ -1239,18 +1227,6 @@ button {
 
 .upcoming-task-title {
     margin-top: -1px;
-}
-
-.weekview-time {
-    /* height: 2vh; */
-}
-
-.notif-btn-row {
-    /* margin-left: 10vw; */
-}
-
-.edit-task-btn {
-    /* cursor: var(--pointer), pointer; */
 }
 
 .dayview-sidebar {
