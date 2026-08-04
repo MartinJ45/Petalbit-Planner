@@ -903,7 +903,6 @@ button {
     left: 8px;
     display: flex;
     align-items: flex-start;
-    gap: 440px;
 }
 
 .week-header-button {
@@ -929,7 +928,15 @@ button {
     pointer-events: none;
 }
 
-.next-week-btn, .prev-week-btn {
+.prev-week-btn {
+    margin-right: 8px;
+}
+
+.today-btn {
+    margin-right: 401px;
+}
+
+.next-week-btn, .prev-week-btn, .today-btn {
     cursor: var(--pointer), pointer;
 }
 

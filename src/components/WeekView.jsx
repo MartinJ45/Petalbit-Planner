@@ -96,16 +96,21 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
         <img src={assets.dailyView.header.logo} className="week-logo center" />
 
         <div className="week-header-buttons">
-          <div className="week-header-button">
-            <img src={assets.weeklyView.header.prevWeekBtn} className="prev-week-btn" onClick={() => handlePrevWeek()} />
+          <div className="week-header-button prev-week-btn">
+            <img src={assets.weeklyView.header.prevWeekBtn} onClick={() => handlePrevWeek()} />
             <p>Prev Week</p>
           </div>
-          <div className="week-header-button">
-            <img src={assets.weeklyView.header.nextWeekBtn} className="next-week-btn" onClick={() => handleNextWeek()} />
+
+          <div className="week-header-button today-btn">
+            <img src={assets.weeklyView.header.todayBtn} onClick={() => handleSetWeek(dayjs())} />
+            <p>Today</p>
+          </div>
+
+          <div className="week-header-button next-week-btn">
+            <img src={assets.weeklyView.header.nextWeekBtn} onClick={() => handleNextWeek()} />
             <p>Next Week</p>
           </div>
         </div>
-        {/* <button onClick={() => handleSetWeek(dayjs())}>Today</button> */}
 
         <div className="nameLine center">
           <img src={assets.dailyView.header.nameLine} className="center" />

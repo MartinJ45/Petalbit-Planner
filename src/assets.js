@@ -198,6 +198,7 @@ import baseWeeklyViewLogo from "../assets/base/Weekly View/Header/header.png"
 import baseWeeklyViewHeaderMonthLine from "../assets/base/Weekly View/Header/month line.png"
 import baseWeeklyViewHeaderNextWeekBtn from "../assets/base/Weekly View/Header/next week btn.png"
 import baseWeeklyViewHeaderPrevWeekBtn from "../assets/base/Weekly View/Header/prev week btn.png"
+import baseWeeklyViewHeaderTodayBtn from "../assets/base/Weekly View/Header/today btn.png"
 
 // Weekly View/Upcoming Tasks
 import baseWeeklyViewUpcomingTasksBase from "../assets/base/Weekly View/Upcoming Tasks/base.png"
@@ -435,6 +436,7 @@ const ASSETS = {
         monthLine: baseWeeklyViewHeaderMonthLine,
         nextWeekBtn: baseWeeklyViewHeaderNextWeekBtn,
         prevWeekBtn: baseWeeklyViewHeaderPrevWeekBtn,
+        todayBtn: baseWeeklyViewHeaderTodayBtn,
       },
 
       upcomingTasks: {
