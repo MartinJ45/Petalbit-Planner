@@ -2,8 +2,8 @@
 A pixel art desktop daily planner built with Electron, React, and SQLite. Made with love. 
 
 ## Screenshots
-![Day View](docs/day-view.png)
-![Day View](docs/day-view.png)
+<img src="docs/day-view.png" width="75%" alt="Day View">
+<img src="docs/week-view.png" width="75%" alt="Week View">
 
 ## Feautres
 - Custom pixel art controls and assets with a cutesy asthetic
