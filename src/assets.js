@@ -2,6 +2,9 @@ import {useState, useCallback, useMemo} from "react"
 
 import baseBase from "../assets/base/Base.png"
 
+// sansan
+import baseSansanTemp from "../assets/base/sansan/temp.png"
+
 // Cursors
 import basePencil from "../assets/base/Cursors/pencil.png"
 import baseHand from "../assets/base/Cursors/hand.png"
@@ -211,6 +214,10 @@ import baseWindowButtonsOptions from "../assets/base/Window Buttons/options.png"
 const ASSETS = {
   base: {
     base: baseBase,
+
+    sansan: {
+      temp: baseSansanTemp,
+    },
 
     cursors: {
       pencil: basePencil,

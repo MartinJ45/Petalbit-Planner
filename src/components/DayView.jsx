@@ -14,7 +14,8 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
 
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
-  const currentTimePosition = currentHour * 2 + currentMinute / 30
+  // const currentTimePosition = currentHour * 2 + currentMinute / 30
+  const currentTimePosition = 23.25
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   let allDayEvents
@@ -252,6 +253,7 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
       </div>
       <div className="page">
         <img src={assets.dailyView.baseArt} className="base-art"/>
+        <img src={assets.sansan.temp} className="sansan"/>
       </div>
     </div>
   )
