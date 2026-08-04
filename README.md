@@ -16,12 +16,6 @@ A pixel art desktop daily planner built with Electron, React, and SQLite. Made w
 - All data stored locally, no account required!
 - **Coming soon!** Compatibility with Google Calendar
 
-## Download
-1. Go to **Releases**
-2. Download **Petalbit Planner Setup.exe**
-3. Run the installer
-4. Launch Petalbit Planner
-
 ## For Developers
 ```bash
 # Clone the repository
