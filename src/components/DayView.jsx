@@ -14,8 +14,7 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
 
   const currentHour = new Date().getHours()
   const currentMinute = new Date().getMinutes()
-  // const currentTimePosition = currentHour * 2 + currentMinute / 30
-  const currentTimePosition = 23.25
+  const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
   let allDayEvents
