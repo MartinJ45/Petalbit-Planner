@@ -1,6 +1,13 @@
 # Petalbit Planner
 A pixel art desktop daily planner built with Electron, React, and SQLite. Made with love. 
 
+## Screenshots
+<p align="center">
+  <img src="docs/day-view.png" alt="Day View" width="424">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/week-view.png" alt="Week View" width="424">
+</p>
+
 ## Feautres
 - Custom pixel art controls and assets with a cutesy asthetic
 - Day and week views
