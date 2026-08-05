@@ -8,6 +8,8 @@ const WIDTH = 1045;
 const HEIGHT = 736;
 const STORAGE_KEY = "currentCalendarID"
 
+app.setAppUserModelId('com.martinjimenez.petalbitplanner') 
+
 let win;
 
 function createWindow() {
@@ -18,6 +20,7 @@ function createWindow() {
         show: false,
         hasShadow: false,
         transparent: true,
+        icon: path.join(__dirname, "..", "assets", "base", "icon.png"),
         webPreferences: {
             preload: path.join(__dirname, "preload.js"),
             contextIsolation: true,

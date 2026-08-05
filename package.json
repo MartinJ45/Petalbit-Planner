@@ -1,7 +1,7 @@
 {
-    "name": "planner",
+    "name": "petlabitplanner",
     "version": "0.0.0",
-    "description": "A pixelated planner app",
+    "description": "Pixel art desktop planner",
     "main": "dist-electron/main.js",
     "scripts": {
         "dev": "vite"
