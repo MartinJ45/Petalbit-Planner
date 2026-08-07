@@ -183,12 +183,14 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
                 </div>
               ))}
             </div>
-
-            <img src={assets.weeklyView.timeline} 
-                 className="current-time-line" 
-                 style={{ top: `${currentTimePosition * 16}px`, 
-                          left: `${35 + (dayjs().day() >= 4 ? 43 : 0) + dayjs().day() * 69}px`,
-                          transform: "translateY(-2px)" }} />
+            
+            {dayjs().startOf("week").format("YYYY-MM-DD") === startOfWeek.format("YYYY-MM-DD") && (
+              <img src={assets.weeklyView.timeline} 
+                    className="current-time-line" 
+                    style={{ top: `${currentTimePosition * 16}px`, 
+                              left: `${35 + (dayjs().day() >= 4 ? 43 : 0) + dayjs().day() * 69}px`,
+                              transform: "translateY(-2px)" }} />
+            )}
 
             <div className="week-days">
               {days.map((day, index) => (
