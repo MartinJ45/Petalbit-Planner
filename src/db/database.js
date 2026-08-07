@@ -6,7 +6,7 @@ const runMigrations = require("./migration.js")
 let db
 
 function initDb() {
-    const dbPath = path.join(app.getPath("userData"), "planner.db")
+    const dbPath = path.join(app.getPath("userData"), "petalbitplanner.db")
     db = new Database(dbPath)
     db.pragma("journal_mode = WAL")
     db.pragma("busy_timeout = 5000")
