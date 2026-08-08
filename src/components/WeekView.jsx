@@ -37,8 +37,16 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
   const [startOfMonth, setStartOfMonth] = useState(startOfWeek.startOf("month"))
   const [openDropdown, setOpenDropdown] = useState(false)
 
-  const currentHour = new Date().getHours()
-  const currentMinute = new Date().getMinutes()
+  const [now, setNow] = useState(new Date())
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(new Date())
+    }, 60 * 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const currentHour = now.getHours()
+  const currentMinute = now.getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 

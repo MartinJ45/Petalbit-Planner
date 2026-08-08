@@ -11,9 +11,17 @@ dayjs.extend(utc)
 
 export default function DayView({ date, actions, assets, events, tasks, note, onViewChange, onDateChange, currentItem, onItemExpand }) {
   const [name, setName] = useState(localStorage.getItem("name") ?? "")
+  
+  const [now, setNow] = useState(new Date())
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(new Date())
+    }, 60 * 1000)
+    return () => clearInterval(interval)
+  }, [])
 
-  const currentHour = new Date().getHours()
-  const currentMinute = new Date().getMinutes()
+  const currentHour = now.getHours()
+  const currentMinute = now.getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
