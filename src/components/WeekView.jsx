@@ -37,8 +37,16 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
   const [startOfMonth, setStartOfMonth] = useState(startOfWeek.startOf("month"))
   const [openDropdown, setOpenDropdown] = useState(false)
 
-  const currentHour = new Date().getHours()
-  const currentMinute = new Date().getMinutes()
+  const [now, setNow] = useState(new Date())
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(new Date())
+    }, 60 * 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const currentHour = now.getHours()
+  const currentMinute = now.getMinutes()
   const currentTimePosition = currentHour * 2 + currentMinute / 30
   const startScrollBlock = currentTimePosition - 6 >= 0 ? currentTimePosition - 6 : 0
 
@@ -183,12 +191,14 @@ export default function WeekView({ startOfWeek, actions, assets, weekEvents, wee
                 </div>
               ))}
             </div>
-
-            <img src={assets.weeklyView.timeline} 
-                 className="current-time-line" 
-                 style={{ top: `${currentTimePosition * 16}px`, 
-                          left: `${35 + (dayjs().day() >= 4 ? 43 : 0) + dayjs().day() * 69}px`,
-                          transform: "translateY(-2px)" }} />
+            
+            {dayjs().startOf("week").format("YYYY-MM-DD") === startOfWeek.format("YYYY-MM-DD") && (
+              <img src={assets.weeklyView.timeline} 
+                    className="current-time-line" 
+                    style={{ top: `${currentTimePosition * 16}px`, 
+                              left: `${35 + (dayjs().day() >= 4 ? 43 : 0) + dayjs().day() * 69}px`,
+                              transform: "translateY(-2px)" }} />
+            )}
 
             <div className="week-days">
               {days.map((day, index) => (
