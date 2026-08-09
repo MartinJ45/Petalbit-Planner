@@ -1258,7 +1258,7 @@ button {
     position: absolute;
     top: 49px;
     width: 238px;
-    z-index: 2;
+    z-index: 5;
 }
 
 .form input, .form textarea {
