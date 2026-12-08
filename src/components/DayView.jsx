@@ -11,6 +11,10 @@ dayjs.extend(utc)
 
 export default function DayView({ date, actions, assets, events, tasks, note, onViewChange, onDateChange, currentItem, onItemExpand }) {
   const [name, setName] = useState(localStorage.getItem("name") ?? "")
+  const [noteDesc, setNoteDesc] = useState(note?.content ?? "")
+  useEffect(() => {
+    setNoteDesc(note?.content ?? "")
+  }, [date])
   
   const [now, setNow] = useState(new Date())
   useEffect(() => {
@@ -240,8 +244,11 @@ export default function DayView({ date, actions, assets, events, tasks, note, on
             <div className="daily-view-box">
               <img src={assets.dailyView.notes.base} className="todo-base base"/>
               <div className="daily-view-container">
-                <textarea className="note-item" placeholder="Add Note" value={note?.content ?? ""} spellCheck={false}
-                          onChange={(e) => actions.handleNoteChange({...note, content : e.target.value, date : dayjs(date).format("YYYY-MM-DD")})} 
+                <textarea className="note-item" placeholder="Add Note" value={noteDesc} spellCheck={false}
+                          onChange={(e) => {
+                            setNoteDesc(e.target.value);
+                            actions.handleNoteChange({...note, content : e.target.value, date : dayjs(date).format("YYYY-MM-DD")});
+                          }} 
                           onScroll={() => handleScroll(noteRef, setNoteThumbY, maxTaskThumbTravel)} ref={noteRef}
                           />
                 { needNoteScroll && (
