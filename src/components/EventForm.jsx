@@ -162,15 +162,31 @@ export default function EventForm({ currentItem, position, formAssets, onEventCr
                    reminderMinutes : reminderTime, alarm, color})
   }
 
-  function handleDelete() {
-    isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete")
-  }
-
   useEffect(() => {
-    const onKeyDown = (e) => {if (isEdit && e.key === "Delete") handleDelete()}
+    const onKeyDown = (e) => {
+      if (e.target.tagName === "INPUT" || 
+          e.target.tagName === "TEXTAREA" ||
+          e.target.isContentEditable) {
+            return
+          }
+      
+      e.preventDefault()
+      if ((showRecurPopup === "Delete" || showRecurPopup === "Update") && e.key === "Escape") {setShowRecurPopup(""); return}
+      if (showRecurPopup === "Delete" && e.key === "Enter") {handleSubmit("Delete"); return}
+      if (showRecurPopup === "Update" && e.key === "Enter") {handleSubmit("Update"); return}
+      if (isEdit && e.key === "Delete") {isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete"); return}
+      if (e.key === "Delete" || e.key === "Escape") {onClose(); return}
+      if (isEdit && e.key === "Enter") {isRecurringEvent ? setShowRecurPopup("Update") : handleSubmit("Update"); return}
+      if (e.key === "Enter") {handleSubmit("Create"); return}
+
+      if ((showRecurPopup === "Delete" || showRecurPopup === "Update") && e.key == "Tab") {
+        setUpdateSeriesRule(updateSeriesRule === "This" ? "Following" : updateSeriesRule === "Following" ? "All" : "This")
+        return
+      }
+    }
     window.addEventListener("keydown", onKeyDown)
     return () => {window.removeEventListener("keydown", onKeyDown)}
-  }, [handleDelete])
+  })
 
   function handleSubmit(opp) {
     setShowRecurPopup("")
@@ -470,7 +486,7 @@ export default function EventForm({ currentItem, position, formAssets, onEventCr
         <div className="submit-row">
           { isEdit && (
             <div className="submit-container"
-                 onClick={handleDelete}>
+                 onClick={() => {isRecurringEvent ? setShowRecurPopup("Delete") : handleSubmit("Delete")}}>
               <img src={formAssets.deleteBtn} />
               <p>Delete {currentItem}</p>
             </div>
