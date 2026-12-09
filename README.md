@@ -37,4 +37,5 @@ npm run dev
 - Date handling: Day.js
 
 ## Acknowledgements
+Chinese fallback font: [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font). <br>
 Inspired by [Cupid Music Player](https://github.com/cupidbity/cupid-music-player).
