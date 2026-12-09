@@ -2,9 +2,13 @@
     font-family: "Aseprite";
     src: url("../assets/fonts/aseprite.otf") format("opentype");
 }
+@font-face {
+    font-family: "Petalbit CJK";
+    src: url("../assets/fonts/petalbit-cjk-aligned/petalbit-cjk-aligned.woff2") format("woff2");
+}
 
 :root {
-    font-family: "Aseprite", monospace;
+    font-family: "Aseprite", "Petalbit CJK", monospace;
     --event-color: #0b2a0a;
     --event-color-light: #91a288;
     --event-select-color: #85be42;
@@ -228,7 +232,7 @@ button {
     position: relative;
     border: none;
     outline: none;
-    font-family: "Aseprite", monospace;
+    font-family: "Aseprite", "Petalbit CJK", monospace;
     font-size: 7px;
     background: transparent;
     top: -1px;
@@ -679,7 +683,7 @@ button {
     height: 172px;
     width: 140px;
     font-size: 7px;
-    font-family: "Aseprite", monospace;
+    font-family: "Aseprite", "Petalbit CJK", monospace;
     background: transparent;
     color: var(--note-color);
     caret-color: var(--note-color);
@@ -1263,7 +1267,7 @@ button {
 
 .form input, .form textarea {
     background-color: transparent;
-    font-family: "Aseprite", monospace;
+    font-family: "Aseprite", "Petalbit CJK", monospace;
     border: none;
     outline: none;
     font-size: 7px;
